@@ -102,7 +102,7 @@ A claim about behavior gets executed, using the cheapest thing that prints the a
 one
 targeted test (in irm `make test-<svc> EXP=…` or one Vitest file, never the whole
 suite),
-a scratch script, or the running app (`pr-previews`, `ui-verify`, or `run`).
+a scratch script, or the running app.
 Put the command and its output in the `note`, and when running was impossible, say why.
 A red CI check is evidence only after you read its log
 (`gh-lazydispatch export diagnose <run-id>`).
@@ -115,6 +115,36 @@ On macOS, a dead `make test-*` run can leave Postgres servers holding SysV share
 memory:
 stop only `postgres -D` processes with parent PID 1 whose pytest is gone, never a
 `.pgdata` dev database.
+
+## Exercise UI changes
+
+Exercising a UI change is a core part of the review, so a diff-only read of one is
+incomplete.
+In irm, use the PR's cloud preview (`pr-previews` skill) before a local stack:
+it runs the whole stack on the PR head, needs no checkout, and the author and the
+reader can open the same URL.
+Fall back to `ui-verify` or `run` locally when the preview is failed, closed, or missing
+a
+dependency the change needs, and say which you used in the `note`.
+In any other repo, start the app locally.
+
+Drive each state the change touches (empty, one, many, failure, gated on and off,
+desktop
+width and 390 px), then try to break it beyond the happy path the PR description names.
+`design-review` holds the checklist for what to judge and `browser-screenshots` the
+capture mechanics.
+A preview holds real credentials, so `pr-previews` bars creating keys or users, invites,
+and outbound email or webhooks.
+
+Attach a screenshot to a comment (as `![alt](attach:path)`, see the `second-look` skill)
+when the finding is something a reader would otherwise have to reproduce: a layout,
+clipping,
+or state bug, a regression against the base, or a confirmed fix.
+Skip one where text carries the point, such as a logic error, and for a clean screen
+list
+the states you drove in the review `note`.
+Crop to the problem and wait for loading to finish.
+The untracked-file rule above applies to the image files too.
 
 ## Writing the comment
 
