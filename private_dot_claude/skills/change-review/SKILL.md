@@ -48,6 +48,10 @@ Gather what the diff cannot show, for every level of the stack:
 
 - The child ticket holding the real spec (walk down from the epic) and each acceptance
     criterion against the code
+- The PR description, test plan, and rollout or manual steps, which are part of the
+    change.
+    Check any step that asks a person to run something in production against the repo's
+    own mechanism for that kind of step
 - The customer thread behind a support ticket, where scope and competing diagnoses get
     lost in Linear's one-line summary
 - Whether a bot reviewed at all, since a non-default base, exhausted credits, or an
