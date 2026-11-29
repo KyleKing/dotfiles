@@ -57,7 +57,7 @@
   "hk": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "2.12.0"
+    "version": "2.13.0"
   },
   "lua-language-server": {
     "requested_version": "latest",
@@ -277,7 +277,7 @@
   "pkl": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.33.0"
+    "version": "0.33.1"
   },
   "postgres-binary:postgres": {
     "requested_version": "17.10.0",
@@ -307,7 +307,7 @@
   "typos": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.52.1"
+    "version": "1.52.2"
   },
   "uv": {
     "requested_version": "latest",

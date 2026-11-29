@@ -149,7 +149,7 @@ brew "yaml-language-server"
 brew "zlib"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
-# Claude Code History Viewer - WebUI Server (headless HTTP server)
+# Omnilogue WebUI server
 brew "jhlee0409/tap/cchv-server", trusted: true
 # e1s is a terminal application to simply browsing and manage AWS ECS resources, with a focus on Fargate. Inspired by k9s.
 brew "keidarcy/tap/e1s"
