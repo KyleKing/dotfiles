@@ -7,7 +7,7 @@
   "bun": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.3.14"
+    "version": "1.4.5"
   },
   "cargo:selene": {
     "requested_version": "latest",
@@ -17,12 +17,12 @@
   "cargo:tree-sitter-cli": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.26.11"
+    "version": "0.27.2"
   },
   "deno": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "2.9.4"
+    "version": "2.9.8"
   },
   "go": {
     "requested_version": "1.26.6",
@@ -42,7 +42,7 @@
   "go:github.com/idursun/jjui/cmd/jjui": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.10.9"
+    "version": "0.10.14"
   },
   "go:github.com/merschformann/gotz": {
     "requested_version": "latest",
@@ -52,17 +52,17 @@
   "go:golang.org/x/tools/gopls": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.23.0"
+    "version": "0.24.0"
   },
   "hk": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.56.1"
+    "version": "2.14.0"
   },
   "lua-language-server": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "3.18.2"
+    "version": "3.19.2"
   },
   "lychee": {
     "requested_version": "latest",
@@ -77,12 +77,12 @@
   "node": {
     "requested_version": "lts",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "24.18.1"
+    "version": "26.13.1"
   },
   "npm:@browsermcp/mcp": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.1.3"
+    "version": "2.5.0"
   },
   "npm:@fsouza/prettierd": {
     "requested_version": "latest",
@@ -92,7 +92,7 @@
   "npm:@mermaid-js/mermaid-cli": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "11.16.0"
+    "version": "12.2.0"
   },
   "npm:@microsoft/compose-language-service": {
     "requested_version": "latest",
@@ -102,7 +102,7 @@
   "npm:@posthog/cli": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.9.4"
+    "version": "0.20.1"
   },
   "npm:@qodo/command": {
     "requested_version": "latest",
@@ -112,7 +112,7 @@
   "npm:bash-language-server": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "5.6.0"
+    "version": "5.8.1"
   },
   "npm:cchistory": {
     "requested_version": "latest",
@@ -132,7 +132,7 @@
   "npm:stylelint": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "17.14.1"
+    "version": "18.1.0"
   },
   "npm:vscode-langservers-extracted": {
     "requested_version": "latest",
@@ -142,7 +142,7 @@
   "npm:yaml-language-server": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.24.0"
+    "version": "2.0.0"
   },
   "pipx:beautysh": {
     "requested_version": "latest",
@@ -162,7 +162,7 @@
   "pipx:copier": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "9.17.0"
+    "version": "9.19.1"
   },
   "pipx:copier-template-tester": {
     "requested_version": "latest",
@@ -182,12 +182,12 @@
   "pipx:harlequin": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "2.5.2"
+    "version": "2.18.0"
   },
   "pipx:macnotesapp": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.8.2"
+    "version": "0.8.3"
   },
   "pipx:mypy-silent": {
     "requested_version": "latest",
@@ -197,32 +197,32 @@
   "pipx:norwegianblue": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.25.0"
+    "version": "0.27.0"
   },
   "pipx:pint": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.25.3"
+    "version": "0.26.2"
   },
   "pipx:pygments": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "2.20.0"
+    "version": "2.21.0"
   },
   "pipx:pylint": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "4.0.6"
+    "version": "4.1.4"
   },
   "pipx:pyright": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.1.411"
+    "version": "1.1.414"
   },
   "pipx:pysentry-rs": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.4.9"
+    "version": "0.5.0"
   },
   "pipx:pytest-watcher": {
     "requested_version": "latest",
@@ -232,32 +232,32 @@
   "pipx:ruff": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.16.1"
+    "version": "0.17.6"
   },
   "pipx:sqlfluff": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "4.2.2"
+    "version": "4.5.0"
   },
   "pipx:sqlit-tui": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.5.2"
+    "version": "1.7.0"
   },
   "pipx:toml-sort": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.24.4"
+    "version": "0.26.0"
   },
   "pipx:tox": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "4.58.0"
+    "version": "4.67.17"
   },
   "pipx:trcli": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.15.2"
+    "version": "1.16.0"
   },
   "pipx:uv-secure": {
     "requested_version": "latest",
@@ -272,12 +272,17 @@
   "pipx:whisperlivekit": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.2.24"
+    "version": "0.2.28"
   },
   "pkl": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.32.1"
+    "version": "0.33.1"
+  },
+  "postgres-binary:postgres": {
+    "requested_version": "17.10.0",
+    "source": "/Users/kyleking/.config/mise/config.toml",
+    "version": "17.10.0"
   },
   "python": {
     "requested_version": "3.14.2",
@@ -294,19 +299,29 @@
     "source": "/Users/kyleking/.config/mise/config.toml",
     "version": "0.11.0"
   },
+  "ty": {
+    "requested_version": "latest",
+    "source": "/Users/kyleking/.config/mise/config.toml",
+    "version": "0.0.112"
+  },
   "typos": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "1.50.0"
+    "version": "1.52.2"
+  },
+  "uv": {
+    "requested_version": "latest",
+    "source": "/Users/kyleking/.config/mise/config.toml",
+    "version": "0.13.10"
   },
   "watchexec": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "2.5.1"
+    "version": "2.8.0"
   },
   "yq": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "4.53.3"
+    "version": "4.54.3"
   }
 }
