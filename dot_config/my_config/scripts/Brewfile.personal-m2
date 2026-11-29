@@ -21,6 +21,8 @@ brew "awscli"
 brew "bat"
 # Open source, extensible AI agent that goes beyond code suggestions
 brew "block-goose-cli"
+# Yet another cross-platform graphical process/system monitor
+brew "bottom"
 # Perl compatible regular expressions library with a new API
 brew "pcre2"
 # Vector graphics library with cross-device output support
@@ -29,6 +31,8 @@ brew "cairo"
 brew "chezmoi"
 # Statistics utility to count lines of code
 brew "cloc"
+# Code intelligence system with semantic search
+brew "codanna"
 # Power of curl, ease of use of httpie
 brew "curlie"
 # Modern diagram scripting language that turns text to diagrams
@@ -55,10 +59,10 @@ brew "eza"
 brew "fd"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-# JSON formatter that produces highly readable but fairly compact output
-brew "fracturedjson"
 # Command-line fuzzy finder written in Go
 brew "fzf"
+# GNU compiler collection
+brew "gcc"
 # GitHub command-line tool
 brew "gh"
 # OCR (Optical Character Recognition) engine
@@ -67,6 +71,8 @@ brew "tesseract"
 brew "ghostscript"
 # Distributed revision control system
 brew "git"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
 # Git extension for versioning large files
 brew "git-lfs"
 # GNU Privacy Guard (OpenPGP)
@@ -107,6 +113,8 @@ brew "llmfit"
 brew "luacheck"
 # Package manager for the Lua programming language
 brew "luarocks"
+# Apple Silicon Monitor Top written in Go Lang
+brew "mactop"
 # CLI tool to help you manage repositories
 brew "mani"
 # Mac App Store command-line interface
@@ -139,8 +147,6 @@ brew "pnpm"
 brew "poetry"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
-# Object-relational database system
-brew "postgresql@17"
 # Fast Git hook manager written in Rust, drop-in alternative to pre-commit
 brew "prek"
 # Code formatter for JavaScript, CSS, JSON, GraphQL, Markdown, YAML
@@ -183,6 +189,8 @@ brew "stylua"
 brew "syncthing", restart_service: :changed
 # Cross-platform system diagnostics TUI
 brew "syswatch"
+# TUI to view and query tabular files (CSV,TSV, Parquet, etc.)
+brew "tabiew"
 # Easiest, most secure way to use WireGuard and 2FA
 brew "tailscale"
 # TOML toolkit written in Rust
@@ -231,9 +239,7 @@ brew "zoxide"
 brew "zsh"
 # A cross-platform, cli app to perform various string operations.
 brew "abhimanyu003/sttr/sttr"
-# Code intelligence system with semantic search
-brew "bartolli/codanna/codanna"
-# Claude Code History Viewer - WebUI Server (headless HTTP server)
+# Omnilogue WebUI server
 brew "jhlee0409/tap/cchv-server", trusted: true
 # Go Coverage in your terminal: a tool for exploring Go Coverage reports from the command line
 brew "orlangure/tap/gocovsh"
@@ -307,8 +313,6 @@ cask "google-chrome"
 cask "hazeover"
 # Tool to optimise images to a smaller size
 cask "imageoptim"
-# Menu bar manager
-cask "jordanbaird-ice@beta"
 # Keyboard customiser
 cask "karabiner-elements"
 # Tool to prevent the system from going into sleep mode
@@ -389,8 +393,6 @@ cask "texifier"
 cask "the-unarchiver"
 # Paste-once, run-once clipboard cleaner for terminal snippets
 cask "steipete/tap/trimmy"
-# Open-source code editor
-cask "visual-studio-code"
 # Multimedia player
 cask "vlc"
 # GPU-accelerated cross-platform terminal emulator and multiplexer
@@ -432,29 +434,11 @@ mas "Termius", id: 1176074088
 mas "Tot", id: 1491071483
 mas "Weathergraph", id: 1501958576
 mas "Xcode", id: 497799835
-vscode "alexcvzz.vscode-sqlite"
-vscode "anthropic.claude-code"
-vscode "beardedbear.beardedtheme"
-vscode "esbenp.prettier-vscode"
-vscode "github.copilot"
-vscode "github.copilot-chat"
-vscode "github.vscode-github-actions"
-vscode "golang.go"
-vscode "gruntfuggly.todo-tree"
-vscode "hashicorp.terraform"
-vscode "jebbs.plantuml"
-vscode "jgclark.vscode-todo-highlight"
-vscode "ms-python.debugpy"
-vscode "ms-python.python"
-vscode "ms-python.vscode-pylance"
-vscode "ms-python.vscode-python-envs"
-vscode "redhat.vscode-yaml"
-vscode "traycer.traycer-vscode"
-vscode "yoavbls.pretty-ts-errors"
 go "golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment"
+go "github.com/kyleking/gh-repo-dashboard/cmd/gh-repo-dashboard"
 go "cmd/go"
 go "cmd/gofmt"
-go "github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
+go "github.com/kyleking/jojo/cmd/jojo"
 go "github.com/kyleking/second-look/cmd/second-look"
 go "github.com/kyleking/wavez/cmd/wavez"
 go "github.com/kyleking/wavez/cmd/wavezd"
@@ -462,7 +446,7 @@ cargo "bacon"
 cargo "cargo-insta"
 cargo "cargo-nextest"
 cargo "flamegraph"
-npm "corepack"
+uv "trafilatura"
 npm "cspell"
 npm "markdown-link-check"
 npm "neovim"

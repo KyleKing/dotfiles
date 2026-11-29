@@ -121,15 +121,16 @@
   },
   "panel": {
     "collapsedModules": [
-      "system",
       "battery",
-      "disk",
       "memory",
-      "network",
       "gpu",
+      "cpu",
       "thermal",
-      "cpu"
+      "system",
+      "disk",
+      "network"
     ],
+    "processSort": "cpu",
     "showsHistoryChart": true
   },
   "schemaVersion": 1,

@@ -33,8 +33,8 @@ projects:
       - calcipy-template
   djot-fmt:
     url: git@github.com:KyleKing/djot-fmt.git
-  doner:
-    url: git@github.com:KyleKing/doner.git
+  doneram:
+    url: git@github.com:KyleKing/doneram.git
   extract_finances:
     url: git@github.com:KyleKing/extract_finances.git
   gh-lazydispatch:
@@ -49,8 +49,8 @@ projects:
     url: git@github.com:KyleKing/hk-debugging.git
   jj-diff:
     url: git@github.com:KyleKing/jj-diff.git
-  jj-tui:
-    url: git@github.com:KyleKing/jj-tui.git
+  jojo:
+    url: git@github.com:KyleKing/jojo.git
   karabiner-actions:
     url: git@github.com:KyleKing/karabiner-actions
   KyleKing:
