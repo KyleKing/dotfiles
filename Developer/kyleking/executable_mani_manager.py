@@ -42,7 +42,14 @@ from typing import Any
 from ruamel.yaml import YAML
 
 OWNER = 'KyleKing'
-IGNORED_REMOTES: frozenset[str] = frozenset()
+IGNORED_REMOTES: frozenset[str] = frozenset({
+    'dotfiles',
+    'homebrew-tap',
+    'not-on-pypi',
+    'nvim',
+    'obsidian-kyleking-vault',
+    'timezone-overlap',
+})
 
 
 @dataclass(frozen=True)

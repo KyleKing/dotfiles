@@ -14,8 +14,12 @@ idiomatic_version_file_enable_tools = ["node"]
 # bun's global cache races when mise installs multiple npm-backend tools
 # concurrently (EEXIST on shared transitive deps), so cap concurrency to 1.
 jobs = 1
+minimum_release_age_excludes = ["github:KyleKing/detest", "github:KyleKing/slop-strata"]
 npm.package_manager = "bun"
 pipx.uvx = true
+
+[settings.github]
+credential_command = "gh auth token"
 
 [tools]
 python = "3.14.2"
@@ -24,6 +28,8 @@ bun = "latest"
 "cargo:selene" = "latest"
 "cargo:tree-sitter-cli" = "latest"
 deno = "latest"
+"github:KyleKing/detest" = "latest"
+"github:KyleKing/slop-strata" = "latest"
 go = "1.26.6"
 "go:github.com/boyter/dcd" = "latest"
 "go:github.com/dhth/act3" = "latest"
