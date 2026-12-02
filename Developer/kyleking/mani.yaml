@@ -69,9 +69,6 @@ projects:
   mdformat-hooks:
     url: git@github.com:KyleKing/mdformat-hooks.git
     tags: ["mdformat-plugin"]
-  mdformat-hugo:
-    url: git@github.com:KyleKing/mdformat-hugo.git
-    tags: ["mdformat-plugin"]
   mdformat-mkdocs:
     url: git@github.com:KyleKing/mdformat-mkdocs.git
     tags: ["mdformat-plugin"]
