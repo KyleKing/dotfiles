@@ -27,6 +27,8 @@ projects:
     url: git@github.com:KyleKing/dagtest.git
   db-slice:
     url: git@github.com:KyleKing/db-slice.git
+  detest:
+    url: git@github.com:KyleKing/detest.git
   diacea:
     url: git@github.com:KyleKing/diacea.git
     tags:
@@ -45,8 +47,6 @@ projects:
     url: git@github.com:KyleKing/gh-star-search.git
   gh-sweep:
     url: git@github.com:KyleKing/gh-sweep.git
-  hk-debugging:
-    url: git@github.com:KyleKing/hk-debugging.git
   jj-diff:
     url: git@github.com:KyleKing/jj-diff.git
   jojo:
@@ -104,10 +104,12 @@ projects:
     url: git@github.com:KyleKing/recipes.git
   second-look:
     url: git@github.com:KyleKing/second-look.git
-  simple-crypt:
-    url: git@github.com:KyleKing/simple-crypt.git
+  slop-strata:
+    url: git@github.com:KyleKing/slop-strata.git
   spaghetti-comb.nvim:
     url: git@github.com:KyleKing/spaghetti-comb.nvim.git
+  sys-guardian:
+    url: git@github.com:KyleKing/sys-guardian.git
   tail-cw:
     url: git@github.com:KyleKing/tail-cw.git
   tail-jsonl:
@@ -122,6 +124,8 @@ projects:
     url: git@github.com:KyleKing/vcr-tui.git
   wavez:
     url: git@github.com:KyleKing/wavez.git
+  web-look:
+    url: git@github.com:KyleKing/web-look.git
   yak-shears:
     url: git@github.com:KyleKing/yak-shears.git
 

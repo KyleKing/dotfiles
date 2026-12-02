@@ -21,6 +21,9 @@ Usage:
 # Sort projects alphabetically
 ./mani_manager.py sort
 
+# Compare GitHub repos (via `gh repo list`) against mani.yaml
+./mani_manager.py remote [--include-archived] [--include-forks]
+
 # Custom paths
 ./mani_manager.py --mani-path path/to/mani.yaml --base-path /path/to/repos identify
 ```
@@ -29,11 +32,25 @@ Usage:
 
 from __future__ import annotations
 
+import json
+import subprocess
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ruamel.yaml import YAML
+
+OWNER = 'KyleKing'
+IGNORED_REMOTES: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class _Remote:
+    name: str
+    is_archived: bool
+    is_fork: bool
+    is_private: bool
 
 
 def _parse_mani_yaml(mani_path: Path) -> tuple[dict[str, Any], YAML]:
@@ -207,6 +224,63 @@ def _sort_projects(mani_path: Path) -> None:
     print('Projects sorted alphabetically.')
 
 
+def _list_remotes() -> list[_Remote]:
+    """List every repo owned by OWNER, including private ones."""
+    result = subprocess.run(
+        [
+            'gh', 'repo', 'list', OWNER, '--limit', '1000',
+            '--json', 'name,isArchived,isFork,isPrivate',
+        ],
+        capture_output=True, check=True, text=True,
+    )
+    return [
+        _Remote(r['name'], r['isArchived'], r['isFork'], r['isPrivate'])
+        for r in json.loads(result.stdout)
+    ]
+
+
+def _print_section(title: str, rows: list[str]) -> None:
+    if rows:
+        print(f"\n{title} ({len(rows)}):")
+        for row in rows:
+            print(f"  - {row}")
+
+
+def _compare_remotes(
+    mani_path: Path,
+    *,
+    include_archived: bool,
+    include_forks: bool,
+) -> None:
+    """Report GitHub repos missing from mani.yaml and tracked projects missing from GitHub."""
+    config, _ = _parse_mani_yaml(mani_path)
+    tracked = _get_tracked_projects(config)
+    remotes = {r.name: r for r in _list_remotes()}
+
+    untracked = sorted(
+        r.name
+        for r in remotes.values()
+        if r.name not in tracked
+        and r.name not in IGNORED_REMOTES
+        and (include_archived or not r.is_archived)
+        and (include_forks or not r.is_fork)
+    )
+    _print_section(
+        'On GitHub but not in mani.yaml',
+        [f"{n}{' (private)' if remotes[n].is_private else ''}" for n in untracked],
+    )
+    _print_section(
+        'In mani.yaml but missing on GitHub',
+        sorted(tracked - remotes.keys()),
+    )
+    _print_section(
+        'In mani.yaml but archived on GitHub',
+        sorted(n for n in tracked & remotes.keys() if remotes[n].is_archived),
+    )
+    if not any([untracked, tracked - remotes.keys()]):
+        print('mani.yaml matches GitHub.')
+
+
 def _add_named_project(mani_path: Path, dir_name: str) -> None:
     """Add a specific directory name to mani.yaml."""
     config, yaml = _parse_mani_yaml(mani_path)
@@ -275,6 +349,21 @@ def main() -> None:
         help='Directory name to add',
     )
 
+    remote_parser = subparsers.add_parser(
+        'remote',
+        help='Compare GitHub repos (gh repo list) against mani.yaml',
+    )
+    remote_parser.add_argument(
+        '--include-archived',
+        action='store_true',
+        help='Report archived repos that are not tracked',
+    )
+    remote_parser.add_argument(
+        '--include-forks',
+        action='store_true',
+        help='Report forks that are not tracked',
+    )
+
     subparsers.add_parser(
         'sort',
         help='Sort projects alphabetically',
@@ -289,6 +378,12 @@ def main() -> None:
             _add_interactive(args.mani_path, args.base_path)
         case 'add-name':
             _add_named_project(args.mani_path, args.dir_name)
+        case 'remote':
+            _compare_remotes(
+                args.mani_path,
+                include_archived=args.include_archived,
+                include_forks=args.include_forks,
+            )
         case 'sort':
             _sort_projects(args.mani_path)
 
