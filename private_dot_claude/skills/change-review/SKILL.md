@@ -178,7 +178,7 @@ Point a thread a later commit or a higher PR already fixed at that fix instead o
 restating it.
 Preserve a leading `^` the user wrote on a bot reply, and never add or remove one.
 
-A self-note on the user's own code states the non-obvious why, not what the diff shows.
+Annotating the user's own PR for its reviewers is the `self-review` skill.
 
 ## After posting, and later passes
 
