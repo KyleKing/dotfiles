@@ -143,12 +143,9 @@ Every worker prompt points at that file rather than restating it.
 
 ## Challenge every PR
 
-Approving a PR's own framing is not the job.
-Before any worker polishes a PR, read it as a skeptical reviewer and argue against it:
-is the problem it names real and worth solving (read the ticket, thread, or alarm it
-cites, and check the claim against code or data), does the change fix the cause or a
-symptom, is there a smaller change or one that deletes code, does it fight the repo's
-conventions or duplicate something that exists, and does its scope match its title.
+Before any worker polishes a PR, argue against it with the questions in
+`change-review`'s "Challenge the premise", and check whether it fights the repo's
+conventions and whether its scope matches its title.
 In irm, judge a user-visible PR's scope on its cloud preview (`pr-previews` skill), not
 only from the diff.
 Bot PRs get the same bar, so a Dependabot bump that breaks an API or a HQ fix

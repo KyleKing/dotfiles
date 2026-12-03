@@ -66,6 +66,50 @@ Confirm every anchor outside the diff against the checked-out code, because bot 
 subagent findings cite lines that do not exist.
 `line` is post-image on `RIGHT`, pre-image on `LEFT`.
 
+## Challenge the premise
+
+A correct implementation of the wrong change still gets a bad review.
+Before reading line by line, state the problem in your own words from the ticket or
+thread, then try to break the case for this change.
+Scale this to risk: a small, reversible fix needs only the first two questions, while
+schema, auth, data, infra, public API, or new-dependency changes need all of them, plus
+how the change fails and how it rolls back.
+
+- Is the problem real and still happening?
+    Look for the log, query, reproduction, or customer message behind it
+- Is the stated cause proven?
+    A fix built on a plausible diagnosis may only hide the symptom
+- Which assumptions must hold (data shape, volume, ordering, who calls it, what users
+    do)?
+    Check the riskiest against code or data
+- Does it need to exist? Compare it with doing nothing, deleting code, configuration,
+    or a mechanism the repo or a dependency already has
+- Is it solved in the right layer, once, or will the next caller need the same patch?
+- Does the scope match the problem?
+    Name what the ticket asks for that is missing, and what ships that nobody asked for
+- What does merging commit us to (schema, API, stored data, a new service, an operating
+    chore), and how hard is it to undo?
+
+A concern here goes in the review body, ahead of any inline finding, because it can make
+those moot.
+State the assumption, the evidence against it or the evidence missing, and the
+alternative with its tradeoff.
+When only the author can settle it, ask, with your proposed answer.
+
+## What a good review gives
+
+The author should learn first whether the approach holds, then what must change before
+merge, then what is optional.
+
+- The body opens with the one or two judgments that decide the outcome (premise, design,
+    scope, rollout risk), and leaves line-level detail inline
+- A recurring problem is one comment that names the pattern and where else it occurs
+- Few comments that change what merges beat full coverage, so drop nits that would bury
+    them
+- Separate blockers from preferences, and follow-ups from this PR
+- When the premise and design hold, say what you challenged and what settled it in the
+    review `note`
+
 ## Your own pass comes first
 
 Read every source file in the diff yourself before opening a bot thread, and stage what
@@ -95,6 +139,26 @@ all-confirmed tally means re-arguing the weakest one.
 Worth keeping even though they get dropped by default: a preserved bad behavior the
 ticket asked to fix (say it predates the PR), a constraint met only by a library
 default, and a question the code cannot settle (propose the experiment).
+
+## Judge the tests
+
+For each new or changed test, ask whether it would fail if the behavior broke, reading
+its inputs and assertions.
+Name the riskiest path no test reaches, and ask for a test only where one meets the
+CLAUDE.md bar.
+
+## Run the checkers
+
+On a checked-out head, run what applies and keep the output in the review `note`.
+Each result is a lead to verify, and its numbers are never posted.
+
+- `slop-strata change --rev HEAD --base "$(git merge-base origin/<base> HEAD)"` shows
+    where complexity grew
+- Where the repo has `.detest/`, `detest context <changed paths>` lists the rules and
+    past harms for those paths
+- On a fix PR in such a repo, `detest prove --base origin/<base>` shows whether a changed
+    test fails without the fix.
+    Its short-lived worktrees are an allowed exception to the no-worktree rule
 
 ## Run behavior claims
 
@@ -152,8 +216,8 @@ The untracked-file rule above applies to the image files too.
     "I
     don't think this holds, because `sync_items` already takes the lock" still disagrees.
     A flat directive is only for the trivial and unarguable
-- No praise or sign-off. The body says what you checked and found, and approving is the
-    user's call
+- No praise or sign-off. The body gives your judgments and what you checked, and
+    approving is the user's call
 - Write for a peer: the observation and the ask, without the downstream consequence they
     would infer.
     Say what should happen
@@ -162,6 +226,7 @@ The untracked-file rule above applies to the image files too.
     Argue from why a rule exists, not its wording
 - Audit every assertion in the hunk you opened, not only the one that prompted you
 - Your own confusion is a finding worth reporting
+- Start an optional, trivial comment with `Nit: `
 - Name symbols, not `file:line`, and skip `(line ###)` cross-references unless genuinely
     ambiguous
 
