@@ -7,6 +7,9 @@ argument-hint: "[PR number or URL; defaults to the current branch's PR]"
 # Self-review
 
 Inline notes from the author that give a reviewer what the diff cannot show.
+They are commentary that makes a big change easier to step through, in the GitHub UI or
+in `second-look`.
+Reviewing and challenging the change belongs to `change-review`.
 The `second-look` skill owns the mechanics, `change-review` the comment voice, and
 `ai-gh-pr` (or `irm-pr`) the description.
 
