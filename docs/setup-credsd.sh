@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Moves the AWS SSO profiles of one sso-session to credsd. Apple Silicon macOS only.
+set -euo pipefail
+
+VERSION=v0.3.0
+TOOL=aqua:aws/credential-daemon
+TEAM_ID=94KV3E626L
+SESSION=${SSO_SESSION:-Coverbase}
+CREDENTIAL=$(printf '%s' "$SESSION" | tr '[:upper:]' '[:lower:]')
+CONFIG=${AWS_CONFIG_FILE:-$HOME/.aws/config}
+CREDS=$HOME/.local/bin/creds
+REGISTRY=$HOME/.local/share/credsd-mise
+MISE_CONF=$HOME/.config/mise/conf.d/credsd.toml
+
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+[[ $(uname -sm) == "Darwin arm64" ]] || die "needs an Apple Silicon Mac"
+command -v aws >/dev/null || die "install the AWS CLI first (brew install awscli)"
+command -v mise >/dev/null || die "install mise first (brew install mise)"
+[[ -f $CONFIG ]] || die "no $CONFIG; run 'aws configure sso' with session name $SESSION"
+
+session_get() {
+    awk -v header="[sso-session $SESSION]" -v key="$1" '
+        /^\[/ { inside = ($0 == header); next }
+        inside && $1 == key { sub(/^[^=]*=[ \t]*/, ""); print; exit }
+    ' "$CONFIG"
+}
+start_url=$(session_get sso_start_url)
+sso_region=$(session_get sso_region)
+[[ -n $start_url && -n $sso_region ]] || die "no complete [sso-session $SESSION] in $CONFIG"
+
+profiles=()
+pairs=()
+for profile in $(aws configure list-profiles); do
+    [[ $(aws configure get sso_session --profile "$profile" || true) == "$SESSION" ]] || continue
+    account=$(aws configure get sso_account_id --profile "$profile")
+    role=$(aws configure get sso_role_name --profile "$profile")
+    profiles+=("$profile")
+    pairs+=("$account:$role")
+done
+printf 'Install credsd %s (pre-release) with mise as a user-scoped service.\n' "$VERSION"
+cat <<'EOF'
+AWS's warning: sealed key material lives under your user, so any process running
+as you can copy it. AWS prefers a system install (a source build with sudo).
+EOF
+if ((${#profiles[@]})); then
+    printf 'Profiles to move to credsd (any process running as you can then fetch them):\n'
+    for i in "${!profiles[@]}"; do printf '  %-20s %s\n' "${profiles[$i]}" "${pairs[$i]}"; done
+fi
+read -r -p "Continue? [y/N] " answer
+[[ $answer == [yY] ]] || die "aborted"
+
+mkdir -p "$REGISTRY" "$(dirname "$MISE_CONF")" "$HOME/.local/bin"
+cat >"$REGISTRY/registry.yaml" <<'EOF'
+packages:
+  - type: github_release
+    repo_owner: aws
+    repo_name: credential-daemon
+    asset: credsd-macos-aarch64.pkg
+    format: pkg
+    supported_envs: [darwin/arm64]
+    files:
+      - name: credsd
+        src: credsd-component.pkg/Payload/Credsd.app/Contents/MacOS/credsd
+      - name: creds
+        src: credsd-component.pkg/Payload/Credsd.app/Contents/Resources/creds
+EOF
+cat >"$MISE_CONF" <<EOF
+[settings]
+aqua.registries = ["file://$REGISTRY"]
+
+[tools]
+"$TOOL" = "$VERSION"
+EOF
+mise install "$TOOL@$VERSION"
+app=$(mise where "$TOOL@$VERSION")/credsd-component.pkg/Payload/Credsd.app
+codesign --verify --deep --strict \
+    -R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM_ID\"" "$app" ||
+    die "$app is not signed by team $TEAM_ID"
+spctl -a -t exec "$app" || die "$app rejected by Gatekeeper"
+ln -sfn "$app/Contents/Resources/creds" "$CREDS"
+ln -sfn "$app/Contents/MacOS/credsd" "$HOME/.local/bin/credsd"
+"$app/Contents/MacOS/credsd" install --user --skip-security-warning
+"$app/Contents/MacOS/credsd" status
+
+# The client falls back to the system socket until the new daemon is listening.
+for attempt in {1..50}; do
+    "$CREDS" list >/dev/null 2>&1 && break
+    ((attempt < 50)) || die "daemon did not answer; see ~/Library/Application Support/credsd/credsd.log"
+    sleep 0.2
+done
+
+if ((!${#profiles[@]})); then
+    echo "No profiles use sso_session $SESSION. credsd is installed."
+    exit 0
+fi
+
+default=${pairs[0]}
+allow=()
+for pair in "${pairs[@]}"; do
+    [[ $pair == "$default" ]] || allow+=(--allow-role "$pair")
+done
+"$CREDS" bootstrap --credential "$CREDENTIAL" aws-idc-sso \
+    --start-url "$start_url" --sso-region "$sso_region" \
+    --account-id "${default%%:*}" --role-name "${default#*:}" \
+    ${allow[@]+"${allow[@]}"}
+
+for pair in "${pairs[@]}"; do
+    "$CREDS" get --credential "$CREDENTIAL" --account "${pair%%:*}" --role "${pair#*:}" \
+        --format credential-process >/dev/null || die "credsd cannot serve $pair; $CONFIG is unchanged"
+done
+
+backup=$CONFIG.bak-credsd-$(date +%Y%m%d%H%M%S)
+cp -p "$CONFIG" "$backup"
+rewritten=$(mktemp)
+mapping=""
+for i in "${!profiles[@]}"; do mapping+="${profiles[$i]} ${pairs[$i]};"; done
+awk -v mapping="$mapping" -v creds="$CREDS" -v credential="$CREDENTIAL" '
+    BEGIN {
+        n = split(mapping, rows, ";")
+        for (i = 1; i < n; i++) { split(rows[i], f, " "); target[f[1]] = f[2] }
+    }
+    /^\[/ {
+        name = $0
+        sub(/^\[(profile[ \t]+)?/, "", name); sub(/\].*$/, "", name)
+        moving = (name in target)
+        print
+        if (moving) {
+            split(target[name], p, ":")
+            printf "credential_process = \"%s\" get --credential %s --account %s --role %s --format credential-process\n", creds, credential, p[1], p[2]
+        }
+        next
+    }
+    moving && /^(sso_session|sso_account_id|sso_role_name|credential_process)[ \t]*=/ { next }
+    { print }
+' "$backup" >"$rewritten"
+cat "$rewritten" >"$CONFIG"
+rm -f "$rewritten"
+
+restore() { cp -p "$backup" "$CONFIG"; die "$1; restored $CONFIG"; }
+for profile in "${profiles[@]}"; do
+    aws sts get-caller-identity --profile "$profile" >/dev/null || restore "profile $profile failed"
+done
+
+# Deletes the CLI's plaintext token cache, for every sso-session on this machine.
+aws sso logout
+aws sts get-caller-identity --profile "${profiles[0]}" >/dev/null ||
+    die "credsd lost its session after logout; run: $CREDS login --credential $CREDENTIAL"
+
+cat <<EOF
+
+Done. ${#profiles[@]} profiles now use credsd. Previous config: $backup
+  Session expired:   creds login --credential $CREDENTIAL
+  Roll back:         cp "$backup" "$CONFIG" && aws sso login --sso-session $SESSION
+  Touch ID approval: creds presence enroll   (then run the sudo command it prints)
+EOF
