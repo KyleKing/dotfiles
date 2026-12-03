@@ -241,6 +241,8 @@ cask "session-manager-plugin"
 cask "slack"
 # Music streaming service
 cask "spotify"
+# Prevents CPU- and memory-hungry processes from crashing a Mac
+cask "kyleking/tap/sys-guardian", trusted: true
 # Native GUI tool for relational databases
 cask "tableplus"
 # Mesh VPN based on WireGuard
@@ -265,7 +267,6 @@ go "cmd/go"
 go "cmd/gofmt"
 go "github.com/kyleking/jojo/cmd/jojo"
 go "github.com/kyleking/second-look/cmd/second-look"
-go "github.com/kyleking/sys-guardian/cmd/sys-guardian"
 cargo "cbcli"
 cargo "codanna"
 cargo "codesearch"
