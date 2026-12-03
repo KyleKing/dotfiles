@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Moves the AWS SSO profiles of one sso-session to credsd. Apple Silicon macOS only.
+# To undo, run with --rollback-help.
 set -euo pipefail
 
 VERSION=v0.3.0
@@ -14,6 +15,33 @@ MISE_CONF=$HOME/.config/mise/conf.d/credsd.toml
 AGENT_CONFIG=$HOME/.aws/config.agent
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+rollback_help() {
+    cat <<EOF
+To roll back to plain AWS SSO, in this order:
+  1. Restore the config from before the migration (the oldest backup). This drops later edits:
+       ls $CONFIG.bak-credsd-*
+       cp <oldest backup> $CONFIG
+     With no backup, recreate the profiles with: aws configure sso
+  2. Remove "AWS_CONFIG_FILE" from any agent settings, such as ~/.claude/settings.json
+  3. Sign in again: aws sso login --sso-session $SESSION
+  4. Delete the credsd session and Touch ID key (the removal asks for approval):
+       creds remove --credential $CREDENTIAL
+       creds presence revoke
+  5. Remove the service and its keychain key:
+       credsd uninstall --user --purge-key --storage-backend data-protection-keychain
+  6. Remove the install:
+       mise uninstall $TOOL --all
+       rm $MISE_CONF $CREDS $HOME/.local/bin/credsd $AGENT_CONFIG
+       rm -r $REGISTRY
+EOF
+}
+
+if [[ ${1:-} == --rollback-help ]]; then
+    rollback_help
+    exit 0
+fi
+(($# == 0)) || die "unknown argument: $1 (the only option is --rollback-help)"
 
 [[ $(uname -sm) == "Darwin arm64" ]] || die "needs an Apple Silicon Mac"
 command -v aws >/dev/null || die "install the AWS CLI first (brew install awscli)"
@@ -177,7 +205,7 @@ cat <<EOF
 
 Done. ${#profiles[@]} profiles now use credsd. Previous config: $backup
   Session expired:   creds login --credential $CREDENTIAL
-  Roll back:         cp "$backup" "$CONFIG" && aws sso login --sso-session $SESSION
+  Roll back:         run this script with --rollback-help (backup above)
   Touch ID approval: creds presence enroll   (then run the sudo command it prints)
 EOF
 write_agent_config
