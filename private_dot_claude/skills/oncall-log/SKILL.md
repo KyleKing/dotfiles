@@ -10,7 +10,8 @@ Load `writing-voice` before drafting either surface.
 ## Order
 
 1. Read the alarm's thread, its HQ verdicts (`triage_items`, `check`), and this week's log.
-1. Measure this firing. An earlier cause is a hypothesis until this window's data matches it.
+1. Measure this firing. An earlier cause is a hypothesis until this window's data matches
+    it.
 1. Update the log, then reply in Slack with a link to the entry.
 
 Post when asked to reply. Otherwise show the draft.
@@ -21,20 +22,24 @@ A fix PR goes in the entry's Next, its Open work row, and the reply.
 
 ## A red deploy check
 
-A CI smoke or synthetic failure is measured from its runs, following the repo's own guide
+A CI smoke or synthetic failure is measured from its runs, following the repo's own
+guide
 (irm: `post-deploy/smoke/AGENTS.md`, "Triaging a red run").
 
-- Take "recovered" from the check's own result. A bot's note or a green workflow is a claim
+- Take "recovered" from the check's own result.
+    A bot's note or a green workflow is a claim
 - Read the earlier fix PRs for the same red, including closed ones, before proposing a fix
 - Group by failing step across runs, and give each distinct cause its own Open work row
 
 ## The log
 
 Notion, Engineering > On-call > Weekly On-Call Logs, one page per week, times in CST.
-Edit with targeted replacements. A recurrence extends its entry and never gets a second one.
+Edit with targeted replacements. A recurrence extends its entry and never gets a second
+one.
 
 - Summary: two sentences, covering how the week went and the open risk
-- Open work: one row per action, with owner and ticket. Write `none` or `no ticket` rather than guessing
+- Open work: one row per action, with owner and ticket.
+    Write `none` or `no ticket` rather than guessing
 - Log entry: `### <day time> · <what happened> · <status>`, in time order, with status
     🟢 Recovered or Fixed, 🟡 Open, ⚪ No action or Blocked
 - Entry body: plain-language impact and cause, then `<b>Next:</b>`, then a `Slack:` line
