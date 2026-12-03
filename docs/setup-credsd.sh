@@ -11,6 +11,7 @@ CONFIG=${AWS_CONFIG_FILE:-$HOME/.aws/config}
 CREDS=$HOME/.local/bin/creds
 REGISTRY=$HOME/.local/share/credsd-mise
 MISE_CONF=$HOME/.config/mise/conf.d/credsd.toml
+AGENT_CONFIG=$HOME/.aws/config.agent
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
@@ -40,8 +41,9 @@ for profile in $(aws configure list-profiles); do
 done
 printf 'Install credsd %s (pre-release) with mise as a user-scoped service.\n' "$VERSION"
 cat <<'EOF'
-AWS's warning: sealed key material lives under your user, so any process running
-as you can copy it. AWS prefers a system install (a source build with sudo).
+AWS's warning: a user-scoped install keeps sealed key material under your user, where
+any process running as you can copy it. AWS says to use it only if a system
+install (a source build with sudo) is not an option.
 EOF
 if ((${#profiles[@]})); then
     printf 'Profiles to move to credsd (any process running as you can then fetch them):\n'
@@ -90,8 +92,32 @@ for attempt in {1..50}; do
     sleep 0.2
 done
 
+# A config holding only the ReadOnlyAccess profiles, for coding agents.
+write_agent_config() {
+    awk -v mark=" get --credential $CREDENTIAL " '
+        function flush() { if (keep) printf "%s\n", block; keep = 0; block = "" }
+        /^\[/ { flush(); block = $0 "\n"; next }
+        /^credential_process/ {
+            if (index($0, mark) && / --role ReadOnlyAccess /) { keep = 1; $0 = $0 " --agentic" }
+        }
+        /^(credential_process|region|output)[ \t]*=/ { block = block $0 "\n" }
+        END { flush() }
+    ' "$CONFIG" >"$AGENT_CONFIG"
+    if [[ ! -s $AGENT_CONFIG ]]; then
+        rm -f "$AGENT_CONFIG"
+        echo "No ReadOnlyAccess profiles, so no agent config was written."
+        return
+    fi
+    cat <<EOF
+Read-only config for agents: $AGENT_CONFIG
+  Claude Code: add to "env" in ~/.claude/settings.json
+    "AWS_CONFIG_FILE": "$AGENT_CONFIG"
+EOF
+}
+
 if ((!${#profiles[@]})); then
     echo "No profiles use sso_session $SESSION. credsd is installed."
+    write_agent_config
     exit 0
 fi
 
@@ -106,7 +132,7 @@ done
     ${allow[@]+"${allow[@]}"}
 
 for pair in "${pairs[@]}"; do
-    "$CREDS" get --credential "$CREDENTIAL" --account "${pair%%:*}" --role "${pair#*:}" \
+    "$CREDS" --quiet get --credential "$CREDENTIAL" --account "${pair%%:*}" --role "${pair#*:}" \
         --format credential-process >/dev/null || die "credsd cannot serve $pair; $CONFIG is unchanged"
 done
 
@@ -127,7 +153,7 @@ awk -v mapping="$mapping" -v creds="$CREDS" -v credential="$CREDENTIAL" '
         print
         if (moving) {
             split(target[name], p, ":")
-            printf "credential_process = \"%s\" get --credential %s --account %s --role %s --format credential-process\n", creds, credential, p[1], p[2]
+            printf "credential_process = \"%s\" --quiet get --credential %s --account %s --role %s --format credential-process\n", creds, credential, p[1], p[2]
         }
         next
     }
@@ -154,3 +180,4 @@ Done. ${#profiles[@]} profiles now use credsd. Previous config: $backup
   Roll back:         cp "$backup" "$CONFIG" && aws sso login --sso-session $SESSION
   Touch ID approval: creds presence enroll   (then run the sudo command it prints)
 EOF
+write_agent_config
