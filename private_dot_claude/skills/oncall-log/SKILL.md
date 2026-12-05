@@ -18,7 +18,7 @@ Post when asked to reply. Otherwise show the draft.
 Reply in the alarm's own thread, and only for the alarm named.
 Post only under the alarm bot's message.
 A message addressed to a person stays a draft until the user asks for that one.
-A fix PR goes in the entry's Next, its Open work row, and the reply.
+A fix PR goes in the entry's Next and the reply.
 
 ## A red deploy check
 
@@ -29,7 +29,7 @@ guide
 - Take "recovered" from the check's own result.
     A bot's note or a green workflow is a claim
 - Read the earlier fix PRs for the same red, including closed ones, before proposing a fix
-- Group by failing step across runs, and give each distinct cause its own Open work row
+- Group by failing step across runs, and list the distinct causes in the entry
 
 ## The log
 
@@ -38,8 +38,10 @@ Edit with targeted replacements. A recurrence extends its entry and never gets a
 one.
 
 - Summary: two sentences, covering how the week went and the open risk
-- Open work: one row per action, with owner and ticket.
-    Write `none` or `no ticket` rather than guessing
+- Open work: only important actions that no ticket or PR tracks (customer harm, security,
+    outage risk), with an owner or `none`.
+    Remove a row once a ticket or PR exists, and prune on every edit.
+    Noise and minor follow-ups stay in the entry
 - Log entry: `### <day time> · <what happened> · <status>`, in time order, with status
     🟢 Recovered or Fixed, 🟡 Open, ⚪ No action or Blocked
 - Entry body: plain-language impact and cause, then `<b>Next:</b>`, then a `Slack:` line

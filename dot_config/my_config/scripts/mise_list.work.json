@@ -4,6 +4,11 @@
     "source": "/Users/kyleking/.config/mise/config.toml",
     "version": "1.7.12"
   },
+  "aqua:aws/credential-daemon": {
+    "requested_version": "v0.3.0",
+    "source": "/Users/kyleking/.config/mise/conf.d/credsd.toml",
+    "version": "v0.3.0"
+  },
   "bun": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
