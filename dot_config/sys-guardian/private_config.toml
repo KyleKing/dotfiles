@@ -1,3 +1,4 @@
-load_for = "3m"
-load_per_core = 3.0
+load_for = "2m"
+load_per_core = 2.0
 mode = "protect"
+resume_level = 45

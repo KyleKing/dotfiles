@@ -548,6 +548,11 @@ end)
 -- ============================================================================
 -- Sort tabs by directory path with git-aware grouping
 
+-- Prefixing each digit run with its length makes string order match numeric order
+local function natural_sort_key(str)
+    return (str:gsub("%d+", function(digits) return string.format("%03d%s", #digits, digits) end))
+end
+
 local function sort_tabs_by_path(window)
     local mux_window = window:mux_window()
     local tabs = mux_window:tabs()
@@ -577,7 +582,7 @@ local function sort_tabs_by_path(window)
 
     -- Sort by git root first, then preserve original order within each repo
     table.sort(tab_data, function(a, b)
-        if a.git_root ~= b.git_root then return a.git_root < b.git_root end
+        if a.git_root ~= b.git_root then return natural_sort_key(a.git_root) < natural_sort_key(b.git_root) end
         return a.original_index < b.original_index
     end)
 
