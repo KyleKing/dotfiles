@@ -6,16 +6,18 @@ description: Check that a change's tests prove its fix, using the detest CLI (ky
 # detest
 
 `detest` is installed through mise (`github:KyleKing/detest`).
-Read `detest --help` and
-`~/Developer/kyleking/detest/README.md` for the full command list.
-Upgrade it with `mise upgrade github:KyleKing/detest`: 0.7.3 lacked
-subdirectory support and ran plain `python3` instead of `uv run`, which failed with "No
-module named pytest".
-Tell the user when you upgrade or overwrite the installed binary.
+`detest --help` lists the
+commands, and this file is what `detest skill` prints, so refresh an installed copy with
+`detest skill > ~/.claude/skills/detest/SKILL.md` after an upgrade
+(`mise upgrade github:KyleKing/detest`).
+Tell the user when you upgrade or overwrite the
+installed binary.
 
 ## Run it in a project directory
 
-It anchors on one project (a Go module, or a Python project with a `uv.lock`).
+It anchors on one project (a Go module, a Python project with a `uv.lock`, or a
+TypeScript package
+with a `pnpm-lock.yaml` and Vitest).
 In a monorepo
 such as irm, point it at the service with `-C`, never the repo top (the top detects no
 adapter):
@@ -28,6 +30,11 @@ detest prove -C common --base origin/main --force  # --force when the PR title i
 `init` writes an untracked `.detest/`. Delete it when you are only checking, unless the
 user wants the ledger committed.
 Never `git add` it unasked.
+
+TypeScript has `prove` only. Each revision gets its own `pnpm install`, so a run takes
+minutes on a large app.
+A test that fakes the storage, clock, or network the old code
+read can report `no-proof`: read what the fake hides before blaming the tool.
 
 ## Reading `prove`
 

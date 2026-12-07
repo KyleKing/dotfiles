@@ -32,7 +32,7 @@
   "github:KyleKing/detest": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.10.2"
+    "version": "0.11.0"
   },
   "github:KyleKing/slop-strata": {
     "requested_version": "latest",
@@ -147,7 +147,7 @@
   "npm:stylelint": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "18.1.0"
+    "version": "18.2.0"
   },
   "npm:vscode-langservers-extracted": {
     "requested_version": "latest",
@@ -252,7 +252,7 @@
   "pipx:sqlfluff": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "4.5.0"
+    "version": "4.6.0"
   },
   "pipx:sqlit-tui": {
     "requested_version": "latest",
@@ -267,7 +267,7 @@
   "pipx:tox": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "4.67.17"
+    "version": "4.67.21"
   },
   "pipx:trcli": {
     "requested_version": "latest",
@@ -312,7 +312,7 @@
   "shellcheck": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.11.0"
+    "version": "0.12.0"
   },
   "ty": {
     "requested_version": "latest",
@@ -327,7 +327,7 @@
   "uv": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.13.10"
+    "version": "0.13.13"
   },
   "watchexec": {
     "requested_version": "latest",
