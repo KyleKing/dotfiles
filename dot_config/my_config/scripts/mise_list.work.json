@@ -32,7 +32,7 @@
   "github:KyleKing/detest": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "0.7.3"
+    "version": "0.10.2"
   },
   "github:KyleKing/slop-strata": {
     "requested_version": "latest",
