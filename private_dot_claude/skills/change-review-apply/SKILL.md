@@ -13,7 +13,8 @@ bot or human, has no such block, so every open thread tied to it becomes a findi
 the thread's own comment as the prompt.
 Your job is steps 2 through 6: decide what is real, escalate what's out of scope, fix
 what's in scope, commit, and write the replies.
-Requesting HQ rounds, handing fixes to HQ, and merging follow `hq-review-merge`.
+In Coverbase repos, requesting HQ rounds, handing fixes to HQ, and merging follow
+`hq-review-merge`.
 
 **A bot's review is yours to close out; a person's is not.** Post and resolve a bot's
 threads without asking.
@@ -163,13 +164,12 @@ shape seen today, pass the known value down instead.
 
 ## Step 5 — Commit, validate, and push
 
-Commit incrementally, one logical fix per commit, Conventional Commits with a
-capitalized
-summary.
+Commit incrementally, one logical fix per commit, Conventional Commits in the casing the
+repo's `git log` uses.
 
 Run the narrowest test for what you touched as you go, then the repo's full
-format/typecheck/test ladder once over the combined diff (in the platform repo, the
-`pre-pr-qa` skill picks the right gates).
+format/typecheck/test ladder once over the combined diff (a repo QA skill, when there is
+one, picks the right gates).
 Report failures verbatim; never call a finding fixed on the strength of the edit alone.
 
 Push the branch once, before any reply goes out: `git push` in a plain git checkout, or

@@ -18,8 +18,8 @@ installed binary.
 It anchors on one project (a Go module, a Python project with a `uv.lock`, or a
 TypeScript package
 with a `pnpm-lock.yaml` and Vitest).
-In a monorepo
-such as irm, point it at the service with `-C`, never the repo top (the top detects no
+In a monorepo,
+point it at the service with `-C`, never the repo top (the top detects no
 adapter):
 
 ```sh

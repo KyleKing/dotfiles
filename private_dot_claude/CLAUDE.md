@@ -78,7 +78,7 @@
     starts with `AI Summary:`; any other text is mine and stays
 
 - For every PR create, retitle, and `AI Summary:` description, follow the `ai-gh-pr`
-    skill (or the repo's own PR-writeup skill, such as irm's `irm-pr`)
+    skill (or the repo's own PR-writeup skill)
 
 - When a merge used the `mergiraf` driver, `.git/MERGE_MSG`'s `Conflicts:` list is the
     only files it actually adjudicated; everything else in `git status` merged cleanly
@@ -346,8 +346,6 @@ It is a standing part of the PR process I asked for, it names its own authorship
 first two words, and it gets no banner.
 
 A before/after screenshot belongs beside the claim it proves.
-Never open a GitHub issue (`gh issue create`): work goes to Linear, agent context goes
-on the HQ work item, and a lasting principle goes on Atlas.
 `gh pr comment` takes a real `--attach <file>#<alt text>`
 flag: it uploads the image/video to `github.com/user-attachments/assets/...` and,
 if the body already has a matching `![alt](./file)` reference, rewrites it in
@@ -392,7 +390,7 @@ I've told you to in that session.
 
 **A bot dropping context.** A session turned up something worth keeping and the point is
 to save it for the next agent, not to make a claim I stand behind.
-Post it on the HQ work item or Linear ticket it belongs to, never a new GitHub issue.
+Post it on the work item or ticket it belongs to.
 Open with a bold callout in this shape, adapted to the surface:
 
 ```
@@ -412,7 +410,8 @@ This section governs text I author myself: messages, replies, docs, comments,
 docstrings, PR/commit descriptions, in my own words.
 It is the always-on floor. Auto-load the `writing-voice` skill before drafting or
 rewriting any such prose rather than waiting for me to ask; it carries the reasoning,
-the before/after pairs, the tic catalog, and the shapes for proposals and design docs.
+the voice samples, the draft checker, and the shapes for replies, reviews, and
+proposals.
 
 It does NOT mean rewriting AI-generated analysis to sound like me — that misrepresents
 authorship.

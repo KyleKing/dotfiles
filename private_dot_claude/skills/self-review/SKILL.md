@@ -11,7 +11,7 @@ They are commentary that makes a big change easier to step through, in the GitHu
 in `second-look`.
 Reviewing and challenging the change belongs to `change-review`.
 The `second-look` skill owns the mechanics, `change-review` the comment voice, and
-`ai-gh-pr` (or `irm-pr`) the description.
+`ai-gh-pr` (or the repo's own PR skill) the description.
 
 ## Gather
 

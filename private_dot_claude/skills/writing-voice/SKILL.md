@@ -1,173 +1,163 @@
 ---
 name: writing-voice
-description: The user's full writing system for prose they author — README and docs text, landing copy, PR and commit descriptions, Linear proposals, design docs, Slack and email messages. Use when drafting or rewriting any human-facing prose, when a draft reads like AI wrote it, when stripping AI slop from documentation, or when relaying research output into a human-facing surface. CLAUDE.md carries the compressed rules; this carries the reasoning, the before/after pairs, and the per-format shapes.
+description: The user's writing voice for prose they author (README and docs text, PR and commit descriptions, proposals, design docs, Slack and email messages, review comments). Use when drafting or rewriting any human-facing prose, when a draft reads like AI wrote it, or when relaying research output into a human-facing surface. CLAUDE.md carries the hard rules, and this carries how to sound like the user without converging on one template.
 ---
 
 # Writing voice
 
-CLAUDE.md holds the always-on version: Orwell's six rules, the corrective juxtaposition
-ban, and the mechanical rules.
-Those are the floor and they apply whether or not this skill is loaded.
-What follows is the reasoning behind them and the parts that only matter for a specific
-format.
+CLAUDE.md holds the floor: Orwell's six rules, the corrective-juxtaposition ban, and the
+mechanical rules.
+This skill is about the part rules cannot reach.
+A draft can pass every rule and still read as generated, because rules only say what to
+avoid, and a model that avoids the same things every time produces the same shape every
+time.
 
 ## What this governs
 
-Prose the user authors themselves: messages, replies, docs, comments in their own words.
+Prose the user authors: messages, replies, docs, and comments in their own words.
 
-It does **not** mean rewriting AI-generated analysis into something that sounds like
-them — that misrepresents authorship.
-When relaying your own research or analysis into a human-facing surface (a PR comment, a
-Slack message, a doc): write a short framing sentence in their actual voice (why they
-are including this, what they want the reader to do with it), then paste the analysis
-verbatim in a fenced code block or a clearly attributed section, unedited.
-Do not reformat it to match the bullet, paragraph, or dash rules below — those apply to
-their words, not to a quoted block.
+Relaying your own research or analysis is different, because rewriting it to sound like
+the user misrepresents who wrote it.
+Write one framing sentence in their voice (why it is here, what the reader should do
+with it), then paste the analysis verbatim in a fenced block or a clearly attributed
+section.
+The rules below govern their words, never the quoted block.
 
-Reference pattern:
-https://github.com/exampleco/platform/pull/1234#discussion_r0000000000
+A repo's own voice wins for its product copy and bot output (irm's `unslop`, a
+`DESIGN.md`, a team style guide).
+This skill is the user's personal voice.
 
-## The six rules
+## Imitate samples, then check rules
 
-1. Never use a metaphor, simile, or figure of speech you are used to seeing in print.
-1. Never use a long word where a short one will do.
-1. If it is possible to cut a word out, cut it out.
-1. Never use the passive where you can use the active.
-1. Never use a foreign phrase, a scientific word, or a jargon word if an everyday English
-    equivalent exists.
-1. Break any of these rules sooner than write something outright barbarous.
+Rules describe the voice, and samples carry it.
+Before drafting anything longer than a line, read two or three real passages of the same
+format, then write the new piece the way that writer would.
 
-They never touch code, identifiers, or precise technical terms.
-Swap in everyday words only where precision survives.
-Review every prose output against them before delivering.
+- Use text the user wrote or rewrote by hand: the "After" passages under Review comments
+    and Thread replies in [voice-examples.md](voice-examples.md), their own Slack messages
+    (`from:me`), and review comments they posted.
+    Text that opens with `AI Summary:` or `[AI Bot]:` is generated, so it never counts as a
+    sample
+- Take different samples each time, because the same three passages pull every draft
+    toward the same openings
+- Copy the moves, never the sentences: how they open, how much evidence they keep, where
+    they hedge, how they ask
 
-When rewriting existing text, first name each violation (stale phrase, long word with
-its short replacement, cuttable word, passive construction), then give the rewrite with
-every fact, number, and name unchanged.
+What the samples show, in short: they open on the point or the problem and skip the
+setup.
+They credit other people's work by name.
+They keep the one number that proves a claim and drop the rest.
+They put a doubt in a short trailing aside or a check tag ("right?", "I think") rather
+than a hedge in front.
+They write longer, looser sentences than a model does, with "because" and "but" doing
+the joining.
 
-Worked before/after pairs, the full tic catalog, and ready-to-run rewrite prompts:
-[voice-examples.md](voice-examples.md).
+## Vary the shape
+
+Generated prose gives itself away by doing the same thing every time: a bold header,
+three
+bullets, and a closing line about next steps.
+Pick the shape from the content and the reader:
+
+- One point gets a sentence, and a reply to one question gets the answer and nothing else
+- Several unrelated points get bullets, and a chain of reasoning gets a paragraph
+- Headers belong to documents, not to messages
+- Start where this piece needs to start, so two drafts in a session should rarely open
+    the same way
+
+For anything the user will post under their name and that runs longer than a few lines,
+offer two drafts in clearly different shapes (a short paragraph and a bullet list, or
+answer-first and context-first) rather than polishing one.
+Never draft more than one version of a short reply.
+
+## Check the draft, mechanically and then by ear
+
+Run the hard bans as a check after drafting, not as a list to write toward:
+
+```sh
+python3 ~/.claude/skills/writing-voice/scripts/tells.py draft.md   # or pipe the draft on stdin
+```
+
+It flags dashes, corrective juxtaposition, semicolons joining clauses, bold lead-in
+bullets, trailing periods on bullets, and the common achievement and filler words.
+A hit means rewrite the sentence, never swap the word.
+A clean run proves nothing about voice.
+
+Then read the draft aloud as if telling a colleague on a call.
+If you would never say it, or would need to explain it afterwards, rewrite it.
+
+When judging whether a draft sounds like the user, compare rather than score.
+Put it beside a real sample of the same format and ask which reads as the user's, or
+check yes/no questions one at a time ("does it open on the point?", "is every number one
+the reader needs?").
+A 1-to-10 "how AI does this sound" score clusters in the middle and tells you nothing.
+Background on why:
+`~/Developer/coverbasedev/ai-output/2026-12-10-llm-judging-methods.md`.
 
 ## Hollow is slop too
 
-Slop fails in two directions.
-Inflated prose reaches for marketing words, metaphors, and flourish, and cutting tells
-fixes it.
-Hollow prose is plain on the surface and says nothing: "All documents and what they say"
-names a feeling about a link instead of where it goes.
-Only saying something fixes hollow prose, so write toward the fact first and sweep for
-tells after.
+Slop fails two ways.
+Inflated prose reaches for marketing words, metaphors, and flourish, and the checker
+catches most of it.
+Hollow prose is plain and says nothing ("everything in one place" names a feeling about
+a
+page instead of what it shows), and no checker catches it.
+Only saying something fixes hollow prose, so write toward the fact first.
 
-Read the sentence aloud as if you were telling a colleague on a call.
-If you would never say it, or would have to explain it afterwards, rewrite it.
+Signs of hollow prose: a sentence that could sit unchanged in another doc, a vague link
+word ("associated with") where the relation is known, a sentence under a heading that
+restates the heading, an unnamed actor when the actor matters, and over-compression
+(arrows and dropped articles inside a sentence).
 
-Hollow tells, each a reason to rewrite the sentence:
-
-- Feeling for mechanism ("everything in one place"): name the behavior or object.
-    If the sentence could sit unchanged in another product or doc, cut it
-- Vague link words ("associated with", "related") when the relation is known
-- Taglines: a sentence under a heading that restates the heading
-- Leaked internals in reader-facing text: ids, enum values, env vars, HTTP codes, raw
-    exception text appended to a sentence, and the services behind a feature
-- Over-compression: arrows, dropped articles, and verbless fragments inside a sentence.
-    Labels, table cells, and status lines may stay short
-- Unnamed actor, when the actor is known and matters
-
-Shapes that are tells regardless of wording: "serves as" or "stands as" for "is",
-"Think of it as…" in place of what the thing does, punchy fragments ("No setup.
-No
-waiting."), forced threes (use the number of items there are), a trailing "-ing" clause
-("…, ensuring every vendor is covered"), and synonym cycling (one concept keeps one
-name).
-
-When a rewrite needs a fact you don't have (a count, a cause, a time), leave a marked
+When a sentence needs a fact you do not have (a count, a cause, a time), leave a marked
 slot and ask.
 Never invent the number.
 
-## Short UI and status copy
-
-Each element has a job, and a string with no tells can still fail it:
-
-- Button: the verb and the object of the outcome ("Send questionnaire", never "Submit")
-- Link: the destination, in words that match the page it opens
-- Toast: the result in past tense ("Portal created"), no "successfully" and no "!"
-- Empty state: what is missing and the one action that fills it
-- Error: own the failure, give the cause, name the next step ("We couldn't sync: the
-    integration user can't read incidents.
-    Ask your admin to grant that role").
-    "We'll look into it" is a promise a screen can't keep
-- Destructive confirm: the title asks the action ("Delete this vendor?"), and the body
-    says what goes with it and whether it can be undone
-- Helper text: a consequence, limit, or format the label can't carry, in one or two
-    sentences
-
-In a repo with its own copy skill (irm's `unslop`), that skill's voice and scope win for
-product strings.
-
 ## Rejecting a draft
 
-When a draft reads wrong, do not just delete and retry.
-Name the exact reason it failed — which rule it broke, which tic it used — so the
-failure mode is fixed rather than banned one word at a time.
-"Sounds like AI" is not a reason; "opened with 'it's not just X'" is.
-Hold that reason across the session so the same tic does not come back in a new form.
-
-Banning "delve", then "robust", then em dashes, one at a time, never converges.
-The six rules catch the class, not the instance.
+When a draft reads wrong, name the exact reason it failed (which rule, which move) and
+hold that reason for the rest of the session.
+"Opened with 'it's not just X'" is a reason, and "sounds like AI" is not.
+Banning words one at a time never converges, because the model finds a new tic each
+session.
 
 ## Replying in a thread (Slack, feedback on someone's write-up)
 
-The user rewrites these drafts more than any other format, and in the same direction
-each time:
+The user rewrites these drafts more than any other format, and always the same way:
 
-- Bullets, one finding each, in one to three sentences.
-    Bold topic headers turn a reply into a report
+- One finding per bullet, in one to three sentences, with no bold topic headers
 - Credit the reader's work inside the finding it supports ("your fix cut it by more than
-    95%"), and frame the next step as their work closing it ("those should all be
-    addressed by your psycopg 3 upgrade")
-- Keep the claim and the one number that proves it, and leave the method on request.
-    Minute timestamps, versions, metric definitions, and third environments go
-- Mark an inference as one in the user's own words ("my best guess", "not yet
-    verified").
-    The no-hedge rule cuts caveats nobody needs, never the line between what was
-    measured and what was guessed
-- Report an observation, never a cause the data cannot show.
-    "Sent only 75 since Dec 8" is measured, and "so its caller stopped" is not
-- Leave out topics that belong to another forum (a planning estimate for a meeting) and
-    process notes about who owns what ("so we shouldn't build them twice")
-- Recommend through the reader's ticket ("those tickets can be marked resolved by that
-    upgrade") rather than "I'd fold X into Y"
+    95%"), and frame the next step as their work closing it
+- Keep the claim and the one number that proves it, and leave the method for when
+    someone asks
+- Mark an inference in the user's own words ("my best guess", "not yet verified").
+    The no-hedge rule cuts caveats nobody needs, never the line between measured and
+    guessed
+- Report what the data shows, never a cause it cannot show
+- Leave out topics that belong in another forum and notes about who owns what
+- Recommend through the reader's ticket rather than "I'd fold X into Y"
 
-Check every time and zone against the source before handing the draft over.
-The user retypes ranges by hand, so a draft in PT can come back posted in ET.
+Check every time and zone against the source before handing the draft over, because the
+user retypes ranges by hand.
 
-The worked pair is in [voice-examples.md](voice-examples.md#thread-replies).
+## Review comments
 
-## Proposals and longer docs (Linear, design docs)
+Open with the problem in plain words, and offer the fix as a "maybe we could" or a
+question that carries your lean.
+Cut what the author can see for themselves and keep what they cannot (a ticket's status,
+a duplicate, a merge date they have not checked).
+Vary the shape across a batch so the review does not read as a template.
+The `change-review` skill has the rest.
 
-Order: problem first, then options considered, then the decision.
-Lead the reader to the conclusion rather than opening with it.
+## Proposals and longer docs
 
-Trim to essentials and link or fold the rest; reviewers can ask for more.
-
-Reference code by GitHub permalink only, if at all.
-Avoid inline `file:line` references.
-
-At most one or two collapsible `<details>` sections, so the post stays scannable.
-
-Tables stay compact (under ~120 characters wide) and high-level so they are easy to
-hand-edit.
-Push detail into prose, not cells.
-
-Validate any external links before including them.
-Cite docs, blog posts, or SDK references where they back a claim.
-
-Name concepts with common architecture or Python terms (responsibility, contract,
-Protocol, extension point) rather than coined metaphors like "seam".
-
-When proposing an abstraction, include thin pseudo-Python of current versus target so
-the delta is concrete.
-Keep snippets reaction-sized, not implementation-ready.
-
-For diagrams, load the `mermaid-diagrams` skill rather than restating its rules here; it
-covers type selection and density, and Linear renders mermaid natively.
+Problem first, then the options considered, then the decision, so the reader reaches the
+conclusion with you.
+Trim to what the decision needs and link the rest.
+Keep at most one or two collapsed `<details>` sections, and tables under about 120
+characters wide with detail in prose.
+Name concepts with common terms (responsibility, contract, extension point) rather than
+coined metaphors.
+For an abstraction, show thin pseudo-code of current and target so the change is
+concrete.
+For diagrams, load the `mermaid-diagrams` skill.

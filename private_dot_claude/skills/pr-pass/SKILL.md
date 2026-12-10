@@ -349,7 +349,7 @@ still open, and say which.
 - Errands with no checkout work (posting an approved reply, flipping ready, a merge)
     go to a Haiku agent or the coordinator, not a Sonnet lane worker
 
-## Improve HQ while running
+## Improve HQ while running (Coverbase repos)
 
 The run also audits HQ and lands fixes.
 Pick model by stakes: Haiku for

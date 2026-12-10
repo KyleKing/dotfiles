@@ -163,7 +163,8 @@ and unstarted work is a miss.
 
 ## Landing recipes (stop rediscovering them)
 
-- Merging, admin bypass, stacked PRs, and the Alembic-heads check: `hq-review-merge`.
+- Merging, admin bypass, stacked PRs, and the Alembic-heads check in Coverbase repos:
+    `hq-review-merge`.
 - A red check whose log shows a 5xx from a vendor service: `gh run rerun RUN --failed`,
     once.
 - A stale-branch test failure: merge main forward (no rebase), rerun the narrow test.
@@ -221,7 +222,7 @@ Do not hold a lane idle through either.
     rest.
 - Ask each agent to end by reporting only what changes the next action.
 
-## Offload to HQ codegen and triage, then critique what comes back
+## Offload to HQ codegen and triage, then critique what comes back (Coverbase repos)
 
 Idle lanes are not the only capacity. HQ builds and triages on its own, so hand
 it
@@ -282,7 +283,7 @@ DRY, KISS, and YAGNI hold broadly, for code written here and for PRs reviewed he
     than
     one that adds a layer.
 
-## Review unfamiliar PRs adversarially, and judge HQ's review the same way
+## Review unfamiliar PRs adversarially, and judge a review bot's the same way
 
 An approval, a green CI, or a plausible AI Summary settles nothing.
 For a PR you did not

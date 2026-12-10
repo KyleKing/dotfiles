@@ -39,7 +39,7 @@ Build them inside the running loop.
 
 The failure is not subtle in production: a process hosting more than one loop raises
 `RuntimeError: ... is bound to a different event loop`, and the handler then fails
-continuously until the process restarts (platform DEV-1234).
+continuously until the process restarts.
 
 A per-key map of locks (one lock per entity id) has the same trap — the cached
 `asyncio.Lock()` objects are loop-bound.

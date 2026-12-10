@@ -164,14 +164,13 @@ Each result is a lead to verify, and its numbers are never posted.
 
 A claim about behavior gets executed, using the cheapest thing that prints the answer:
 one
-targeted test (in irm `make test-<svc> EXP=…` or one Vitest file, never the whole
-suite),
+targeted test file (never the whole suite),
 a scratch script, or the running app.
 Put the command and its output in the `note`, and when running was impossible, say why.
 A red CI check is evidence only after you read its log
 (`gh-lazydispatch export diagnose <run-id>`).
 
-Tricks that worked in irm: subclass the PR's test class in a scratch file to reuse its
+Tricks that work: subclass the PR's test class in a scratch file to reuse its
 fixtures; reproduce a race by patching an awaited call between two phases to do the
 competing write; run a flaky file several times with `--retry=0`, then the test alone.
 Keep evidence outside the checkout, because `second-look get` refuses untracked files.
@@ -184,30 +183,23 @@ stop only `postgres -D` processes with parent PID 1 whose pytest is gone, never 
 
 Exercising a UI change is a core part of the review, so a diff-only read of one is
 incomplete.
-In irm, use the PR's cloud preview (`pr-previews` skill) before a local stack:
-it runs the whole stack on the PR head, needs no checkout, and the author and the
-reader can open the same URL.
-Fall back to `ui-verify` or `run` locally when the preview is failed, closed, or missing
-a
-dependency the change needs, and say which you used in the `note`.
-In any other repo, start the app locally.
+When the repo has a PR preview or UI-verification skill, use it first: it holds the
+sign-in and state-switching steps, and the author can open the same URL.
+Otherwise start the app locally (`run`), and say which you used in the `note`.
 
 Drive each state the change touches (empty, one, many, failure, gated on and off,
 desktop
 width and 390 px), then try to break it beyond the happy path the PR description names.
 `design-review` holds the checklist for what to judge and `browser-screenshots` the
 capture mechanics.
-A preview holds real credentials, so `pr-previews` bars creating keys or users, invites,
-and outbound email or webhooks.
+A shared preview holds real credentials, so never create keys or users, send invites,
+or trigger outbound email or webhooks there.
 
 A sign-in page is no reason to drop the pass.
-Run `node .agents/skills/pr-previews/preview-login.mjs <n>`, drive the preview with a
-scratch Playwright script that loads the saved state, and delete the state afterwards.
+Use the repo's login script when it has one, drive the app with a scratch Playwright
+script that loads the saved state, and delete the state afterwards.
 Say up front that the browser is headless and where the screenshots are.
 
-- For the base rendering and the gated-off state, use `⌘K` → "View as someone…" in irm
-    (pick the person, then press "Start viewing as"), and check for the banner before
-    trusting what you see
 - Put a changed cell or control beside the old one, since a new affordance often
     truncates its column
 - Submit every new picker or form untouched, because a prefilled default can write a
