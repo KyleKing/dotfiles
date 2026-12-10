@@ -113,6 +113,23 @@ When a sentence needs a fact you do not have (a count, a cause, a time), leave a
 slot and ask.
 Never invent the number.
 
+## Stripping slop from docs or a diff
+
+Asked to deslop a README, docs, or a diff (default: the README plus everything changed
+against `main`), name each violation before rewriting, then prefer deletion: the best
+fix
+for a slop section is that it is gone.
+Beyond the prose, slop is structure a generator adds and no reader needs: a commands
+table
+restating `--help`, a features list restating the intro, a contributing section for a
+one-person repo, a roadmap nobody plans to build, docs that repeat the code below them,
+comments that narrate the change, docstrings on private helpers, tests that would pass
+with
+the feature deleted, and emoji headers.
+Keep every fact, number, and name in what survives, and ask before deleting a section
+the
+user may have written.
+
 ## Rejecting a draft
 
 When a draft reads wrong, name the exact reason it failed (which rule, which move) and
