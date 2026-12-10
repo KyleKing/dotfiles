@@ -92,7 +92,7 @@
   "node": {
     "requested_version": "lts",
     "source": "/Users/kyleking/.config/mise/config.toml",
-    "version": "26.14.0"
+    "version": "26.15.0"
   },
   "npm:@browsermcp/mcp": {
     "requested_version": "latest",
