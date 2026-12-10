@@ -170,6 +170,53 @@ retelling evidence the reader can open, and a closing clause about what the read
 do.
 What it missed: the second, checkable error sitting in the same cell.
 
+### Thread replies
+
+Before, the draft for a reply to a teammate's incident write-up:
+
+> *The jit pins started Monday, and #21121 held.* Prod's first `set_config` pin was at
+> 11:53 AM PT Mon Dec 7, 34 minutes before the first alarm, and stage started at 11:57.
+> New connections stayed flat while prepared-statement pins rose 17×.
+> stage-eu started at
+> 3:00 PM PT Tue Dec 8 on images it had run unchanged since Dec 4, with no deploy.
+> My best guess is an RDS Proxy change on AWS's side.
+> Nothing public confirms it.
+> Since the fix: one `set_config` pin in 8.7 hours on Wednesday, prepared-statement pins
+> down 96% against the same hours Tuesday, and pinned sessions back to a normal weekday.
+
+After, as the user posted it:
+
+> • My best guess is that jit-pinning wasn't an issue for us until an RDS Proxy change on
+> AWS's side rolled out region by region because us-east-1 and our eu account saw the
+> pinning appear at different times with no obvious code change on our side, but I
+> haven't found any public corroboration.
+> I confirmed that your fix has a >95% reduction for US (not yet in the EU region)!
+
+What the first one broke: a bold header that makes a reply read as a report, five
+supporting facts where one ("different times, no code change") carries the argument, and
+the reader's fix reported as a measurement instead of credited to them.
+
+Before, on a source of oversized statements:
+
+> `POST /v1/assessments/query` has sent only 75 oversized statements since Dec 8, so its
+> caller stopped.
+> [...] psycopg 3 covers all of them, so I'd fold DEV-12647 into
+> DEV-12652.
+
+After:
+
+> `POST /v1/assessments/query` has sent only 75 oversized statements since Dec 8, but no
+> apparent change on our end.
+> [...] But those should all be addressed by your psycopg 3
+> upgrade and the tickets can be marked duplicated/resolved-by that upgrade
+
+What the first one broke: "so its caller stopped" states a cause the count cannot show,
+and "I'd fold" makes the reader's ticket the writer's decision.
+
+The same reply also dropped a full paragraph estimating an upgrade's downtime (it
+belonged to the meeting the thread was preparing for) and a line about which tickets
+already covered an alarm (process, not a finding).
+
 ## Why the word-by-word ban fails
 
 Banning "delve", then "robust", then em dashes, one at a time, never converges — the

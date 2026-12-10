@@ -200,6 +200,21 @@ capture mechanics.
 A preview holds real credentials, so `pr-previews` bars creating keys or users, invites,
 and outbound email or webhooks.
 
+A sign-in page is no reason to drop the pass.
+Run `node .agents/skills/pr-previews/preview-login.mjs <n>`, drive the preview with a
+scratch Playwright script that loads the saved state, and delete the state afterwards.
+Say up front that the browser is headless and where the screenshots are.
+
+- For the base rendering and the gated-off state, use `⌘K` → "View as someone…" in irm
+    (pick the person, then press "Start viewing as"), and check for the banner before
+    trusting what you see
+- Put a changed cell or control beside the old one, since a new affordance often
+    truncates its column
+- Submit every new picker or form untouched, because a prefilled default can write a
+    value nobody chose
+- Open each other place that shows the same field (item card, detail drawer, narrow
+    width) and compare it with the ticket's list of surfaces
+
 Attach a screenshot to a comment (as `![alt](attach:path)`, see the `second-look` skill)
 when the finding is something a reader would otherwise have to reproduce: a layout,
 clipping,
@@ -209,6 +224,9 @@ list
 the states you drove in the review `note`.
 Crop to the problem and wait for loading to finish.
 The untracked-file rule above applies to the image files too.
+Keep attached images in an `evidence-<n>/` folder beside the batch file, because the
+post
+reads them later and a scratch directory may be gone.
 
 ## Writing the comment
 
