@@ -18,7 +18,7 @@ PR_FIELDS = 'number,title,url,headRefName,baseRefName,headRefOid,isDraft,mergeab
 POINTS_PER_PR = 15
 REST_PER_PR = 6
 BUDGET = Path.home() / '.config/my_config/gh-budget.sh'
-FAILED = {'FAILURE', 'ERROR', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE'}
+FAILED = {'FAILURE', 'ERROR', 'TIMED_OUT', 'ACTION_REQUIRED', 'STARTUP_FAILURE'}
 PENDING = {'PENDING', 'EXPECTED', 'QUEUED', 'IN_PROGRESS', 'WAITING', 'REQUESTED'}
 WARNING_NOISE = ('Failed to restore: getCacheEntry failed', 'Failed to save: ',
                  'ERROR: failed to remove one or more builders',
@@ -115,7 +115,7 @@ def units(prs: list[dict]) -> list[list[dict]]:
 
 
 def checks(rollup: list[dict]) -> dict:
-    failed, pending, passed = [], [], 0
+    failed, pending, cancelled, passed = [], [], [], 0
     for c in rollup or []:
         name = c.get('name') or c.get('context') or '?'
         state = (c.get('conclusion') or c.get('state') or '').upper()
@@ -123,11 +123,14 @@ def checks(rollup: list[dict]) -> dict:
             pending.append(name)
         elif state in FAILED:
             failed.append(name)
+        elif state == 'CANCELLED':
+            cancelled.append(name)
         elif state in PENDING or not state:
             pending.append(name)
         else:
             passed += 1
-    return {'failed': sorted(set(failed)), 'pending': sorted(set(pending)), 'passed': passed}
+    return {'failed': sorted(set(failed)), 'pending': sorted(set(pending)),
+            'cancelled': sorted(set(cancelled) - set(failed) - set(pending)), 'passed': passed}
 
 
 def pr_files(repo: str, number: int) -> set[str]:
@@ -188,6 +191,7 @@ def describe(repo: str, trunk: str, pr: dict, heads: dict[str, int]) -> dict:
         'conflicted': {'CONFLICTING': True, 'UNKNOWN': 'unknown'}.get(pr['mergeable'], False),
         'behind_base': behind_base(repo, pr['headRefName'], pr['baseRefName']),
         'ci_failed': ci['failed'],
+        'ci_cancelled': ci['cancelled'],
         'ci_pending': ci['pending'],
         'ci_warnings': warnings(repo, pr['headRefOid'], pr['number']),
         'reviews': pending_reviews,
@@ -210,6 +214,7 @@ def needs(p: dict) -> list[str]:
         ('conflict', p['conflicted']),
         (f"behind {p['base']} by {p['behind_base']}", p['behind_base']),
         (f"failed {', '.join(p['ci_failed'])}", p['ci_failed']),
+        (f"cancelled (rerun if not superseded) {', '.join(p['ci_cancelled'])}", p['ci_cancelled']),
         (f"{len(p['ci_pending'])} pending", p['ci_pending']),
         (f"{len(p['ci_warnings'])} warnings", p['ci_warnings']),
         (f"{threads} open threads in {len(p['reviews'])} reviews", p['reviews']),
