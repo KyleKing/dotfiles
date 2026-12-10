@@ -1,13 +1,13 @@
 ---
 name: ai-gh-pr
-description: Open a PR and write or refresh its AI Summary description through ~/.config/my_config/ai-gh-pr.py. Use whenever opening a PR, retitling one, refreshing its summary after a push, or attaching screenshots, in any repo without its own PR-writeup skill (irm uses irm-pr).
+description: Open a PR and write or refresh its AI Summary description through ~/.config/my_config/ai-gh-pr.py. Use whenever opening a PR, retitling one, refreshing its summary after a push, or attaching screenshots, in any repo without its own PR-writeup skill.
 ---
 
 # AI Summary through ai-gh-pr
 
 Every PR create, retitle, and summary goes through `~/.config/my_config/ai-gh-pr.py`
 (`--help` per subcommand).
-A repo with its own PR-writeup script or skill (irm's `irm-pr`) wins over this one.
+A repo with its own PR-writeup script or skill wins over this one.
 
 `create <title>` opens the PR, `title <title>` retitles it, `get` prints the current
 summary, and `describe <body>` replaces it, moving a legacy `AI Summary:` comment into
@@ -21,10 +21,10 @@ Run it again whenever a push changes what the summary claims.
 When the scope changes, retitle as well, since the title becomes the squash-merge
 subject.
 
-Link the ticket the PR works on as `[DEV-123](url)` in the summary.
+Link the ticket the PR works on in the summary when there is one.
 A ticket in the title follows the repo's convention, because Linear links a PR from an
 issue id in its branch, title, or description.
-Where the PR tool places the id itself (irm's `create --ticket`), let it.
+Where the PR tool places the id itself, let it.
 
 ## Write for the reviewer who stops early
 

@@ -84,9 +84,7 @@ Present the plan and stop. Wait for explicit approval before touching git.
 ## Phase 2: scaffold (on approval)
 
 Create the branches and draft PRs for the approved plan, bottom-up.
-Use the repo's own PR-creation skill/script if it has one (`irm-pr` in the platform
-repo forwards flags after `--`:
-`irm-pr.py create "<title>" -- --base <branch> --head <branch>`), else raw
+Use the repo's own PR-creation skill or script if it has one, else raw
 `gh pr create` as shown:
 
 ```
@@ -102,8 +100,8 @@ gh pr create --base <branch-1> --head <branch-2> --draft --title "..." --body ".
 
 Then link the levels into a GitHub native stack, bottom to top:
 `gh stack link <branch-1> <branch-2> ...`.
-`ai-gh-pr.py create --base` does this itself, and irm's `irm-pr.py create --base`
-will once its own change lands; a raw `gh pr create` needs the explicit `gh stack link`.
+`ai-gh-pr.py create --base` and most repo PR scripts do this themselves, and a raw
+`gh pr create` needs the explicit `gh stack link`.
 Every PR whose base is not `main` belongs in a native stack.
 
 Continue for each PR in the plan. Mark PRs as drafts unless told otherwise —

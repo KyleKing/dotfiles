@@ -1,8 +1,9 @@
 # Voice examples
 
-Detailed backing for the Tone and Voice section of CLAUDE.md.
-The six rules and the core bans live there; this file holds the before/after pairs, the
-tic catalog, and the rewrite recipes so the always-loaded file stays lean.
+Before/after pairs, the tic catalog, and rewrite recipes behind the `writing-voice`
+skill.
+The "After" passages under Review comments and Thread replies are the user's own words,
+so they double as voice samples.
 Read this when rewriting existing prose, drafting landing copy, or when a draft keeps
 failing the same way.
 
@@ -200,8 +201,8 @@ Before, on a source of oversized statements:
 
 > `POST /v1/assessments/query` has sent only 75 oversized statements since Dec 8, so its
 > caller stopped.
-> [...] psycopg 3 covers all of them, so I'd fold DEV-12647 into
-> DEV-12652.
+> [...] psycopg 3 covers all of them, so I'd fold the first ticket into
+> the second.
 
 After:
 
@@ -216,11 +217,3 @@ and "I'd fold" makes the reader's ticket the writer's decision.
 The same reply also dropped a full paragraph estimating an upgrade's downtime (it
 belonged to the meeting the thread was preparing for) and a line about which tickets
 already covered an alarm (process, not a finding).
-
-## Why the word-by-word ban fails
-
-Banning "delve", then "robust", then em dashes, one at a time, never converges — the
-model finds a new tic each session.
-The six rules are a system that catches the class, not the instance.
-When a draft still reads wrong, name the rule or tic it broke (see "Rejecting a draft"
-in CLAUDE.md) and fix that, rather than adding another word to a blocklist.
