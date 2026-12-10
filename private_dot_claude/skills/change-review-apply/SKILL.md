@@ -1,6 +1,6 @@
 ---
 name: change-review-apply
-description: Action a PR review — CodeRabbit's, another bot's, or a teammate's — by adversarially verifying each finding, fixing the whole class of problem rather than the cited lines, committing incrementally, and replying, resolving, and rocketing the review. Use when asked to apply, address, or action review comments, whoever left them.
+description: Action a PR review (verify, fix the class, push, reply, resolve), or sweep merged PRs for unactioned reviews. Use to apply review comments or catch up on missed review feedback.
 ---
 
 # Apply a PR review
@@ -8,7 +8,8 @@ description: Action a PR review — CodeRabbit's, another bot's, or a teammate's
 `~/.config/my_config/ai-cr-review.py` (call it by absolute path) reads a review's
 findings, joins each to the thread it came from, and posts the verdicts back.
 A CodeRabbit review's findings come from the collapsed
-`🤖 Prompt for all review comments with AI agents` block in its body; any other review,
+`🤖 Prompt for all review comments with AI agents` block in its body.
+Any other review,
 bot or human, has no such block, so every open thread tied to it becomes a finding with
 the thread's own comment as the prompt.
 Your job is steps 2 through 6: decide what is real, escalate what's out of scope, fix
@@ -16,12 +17,15 @@ what's in scope, commit, and write the replies.
 In Coverbase repos, requesting HQ rounds, handing fixes to HQ, and merging follow
 `hq-review-merge`.
 
-**A bot's review is yours to close out; a person's is not.** Post and resolve a bot's
-threads without asking.
+Post and resolve a bot's threads without asking, because a bot's review is yours to
+close out.
 On a human's review, resolve and rocket freely, but a *reply*
-goes out only after they say yes — Step 6 has the mechanics.
+goes out only after they say yes (Step 6 has the mechanics).
 
-## Step 1 — Fetch every pending review, then action each one
+To catch up on reviews left unactioned on PRs that already merged, follow
+`references/retroactive.md`, which reuses Steps 2, 4, and 6.
+
+## Step 1: Fetch every pending review, then action each one
 
 ```sh
 ~/.config/my_config/ai-cr-review.py fetch > cr-review.json     # add --pr N for another PR
@@ -29,7 +33,7 @@ goes out only after they say yes — Step 6 has the mechanics.
 
 `fetch` with no `--review-id` returns **every** un-acked bot review on the PR
 (CodeRabbit,
-HQ, a linter, a security scanner), not just the newest — a PR that collected
+HQ, a linter, a security scanner), oldest included, so a PR that collected
 three CodeRabbit passes across three pushes gets all three in one call, under a
 top-level
 `reviews` array.
@@ -41,11 +45,11 @@ Steps 2 through 6 below apply per entry in `reviews`, exactly as if each had com
 its
 own `fetch --review-id`.
 A review that lands on the PR after this `fetch` ran (a push mid-session drawing a new
-CodeRabbit pass) isn't in that array — re-run `fetch` once you're done with this batch
+CodeRabbit pass) isn't in that array, so re-run `fetch` once you're done with this batch
 to
-catch it, don't assume one call finds everything forever.
+catch it.
 Pass `--review-id` to action one specific review outright, which is how you reach a
-human's review — `fetch`'s default array only ever holds bot reviews.
+human's review, since `fetch`'s default array only ever holds bot reviews.
 
 Check whether anything is buried, including a human review:
 
@@ -55,11 +59,11 @@ Check whether anything is buried, including a human review:
 
 Its `pending` key lists every review, bot or human, that has no rocket reaction and
 still carries an
-unresolved thread or a CHANGES_REQUESTED verdict — the same set `fetch`'s array covers
+unresolved thread or a CHANGES_REQUESTED verdict: the same set `fetch`'s array covers
 for
 bots, plus any human review, which needs `--review-id` to actually fetch.
 An entry with `open_threads: 0` has no thread to reply into
-(general feedback in the review body, not an inline comment) — its text comes back
+(general feedback in the review body, not an inline comment), and its text comes back
 quoted in `body`.
 There is nothing to resolve, and it still gets answered: read it, and where it asked
 something or claimed something, answer it point by point in the actions file's top-level
@@ -71,26 +75,25 @@ is answered by number.
 Its `open_checkboxes` key lists the unchecked boxes in the pull request's own
 description, its `AI Summary:` comment, and each review's own body, each tagged with
 its `source`.
-Settle a `description` or `summary` box with `tick` the way
-`change-review-apply-retroactive`
-describes, since the same `auto`, `asked`, and `open` rules apply before a merge as
-after one.
+Settle them per `references/retroactive.md`'s "Settling open checkboxes", whose
+`auto`, `asked`, and `open` rules apply before a merge as after one.
 
 Read these keys per review before starting work on it:
 
-- `review.author` and `review.is_bot` — which posting rule Step 6 applies
-- `findings` — the work list, each with `thread_id`, `comment_id`, `path`, `start`/`end`,
+- `review.author` and `review.is_bot`: which posting rule Step 6 applies
+- `findings`: the work list, each with `thread_id`, `comment_id`, `path`, `start`/`end`,
     and the reviewer's `prompt`
-- `outside_diff` — findings CodeRabbit raised outside the diff.
-    Real work with no thread to reply to or resolve; goes through Step 3's escalation
-- `unmatched_findings` and `unclaimed_threads` — a block item with no thread, or a thread
+- `outside_diff`: findings CodeRabbit raised outside the diff.
+    Real work with no thread to reply to or resolve, which goes through Step 3's escalation
+- `unmatched_findings` and `unclaimed_threads`: a block item with no thread, or a thread
     no item claimed.
     Read the thread on GitHub before deciding: if it's just the anchor drifting after an
-    unrelated edit (see Step 3), it needs nothing; otherwise it goes through Step 3's
+    unrelated edit (see Step 3), it needs nothing.
+    Otherwise it goes through Step 3's
     escalation like any other real, out-of-scope finding
-- `unparsed_prompt_lines` — CodeRabbit changed the block format.
+- `unparsed_prompt_lines`: CodeRabbit changed the block format.
     Stop and report it
-- `other_open_threads` — open threads tied to a *different* review than this entry's.
+- `other_open_threads`: open threads tied to a *different* review than this entry's.
     Out of scope for this entry specifically (it's that other review's own `findings`
     once you reach it in the array), but a real one still goes through Step 3
 
@@ -102,29 +105,29 @@ Never use a git worktree.
 If `branch.worktree` shows the branch already
 checked out elsewhere, stop and report it instead of `cd`-ing into that worktree.
 
-## Step 2 — Verify each finding adversarially
+## Step 2: Verify each finding adversarially
 
 Judge each finding with `references/challenging-bot-findings.md`: its checklist,
 reply shapes, and the per-round quality notes apply to every review, bot or human.
 For every finding, read the current file and pick the verdict:
 
-- `fixed` — the finding is real and the whole class is fixed
-- `stale` — a later commit already fixed it.
+- `fixed`: the finding is real and the whole class is fixed
+- `stale`: a later commit already fixed it.
     Cite the commit or line
-- `wrong` — the premise misreads the code (a guard it did not see, a caller that cannot
+- `wrong`: the premise misreads the code (a guard it did not see, a caller that cannot
     pass that value, a library contract it assumed).
     Give the specific reason
-- `policy` — the fix conflicts with the repo's `AGENTS.md`/`CLAUDE.md` or a project skill.
+- `policy`: the fix conflicts with the repo's `AGENTS.md`/`CLAUDE.md` or a project skill.
     CodeRabbit is fond of suggestions this rules out: explanatory inline comments,
     docstrings on private helpers, layering violations, hand-rolled versions of a shared
     component.
     Do the policy-compliant equivalent and mark it `fixed`, or skip it as `policy`
-- `answered` — the thread asked a question rather than naming a defect.
+- `answered`: the thread asked a question rather than naming a defect.
     The reply is the answer
-- `noted` — the thread is an FYI or a suggestion with nothing to change.
+- `noted`: the thread is an FYI or a suggestion with nothing to change.
     Say what it was checked against
 
-## Step 3 — Escalate what's out of scope, don't just note it
+## Step 3: Escalate what's out of scope
 
 `outside_diff`, `unmatched_findings`, `unclaimed_threads`, `other_open_threads`, and any
 Step 2 finding that names a real defect in a file this PR doesn't touch all share the
@@ -139,12 +142,12 @@ proposing a duplicate.
 Two things are not escalations. Line drift: an anchor that moved after an unrelated edit
 in the same push lands in `unmatched_findings` or `unclaimed_threads` routinely, and a
 thread marked `is_outdated: true` was resolved by the edit that moved it.
-And a small, real fix in a file this PR already touches — those buckets mean "no thread
+And a small, real fix in a file this PR already touches: those buckets mean "no thread
 to reply to," not "out of scope", so it goes through Step 4 and Step 6's rocket
 closes it out with no reply posted.
 Escalate only when the file sits outside the PR's diff, or the fix wants its own review.
 
-## Step 4 — Fix the class, not the line
+## Step 4: Fix the whole class
 
 A reviewer cites the instances they happened to look at.
 Fix every instance of the same defect inside the PR's diff, then say what you widened
@@ -153,7 +156,7 @@ why: the bare `except:` flagged at one call site and its three siblings in the m
 the missing cancellation guard on one path and the others through the same executor, one
 unbound exception variable and every other swallowed exception in the file, a test fake
 that does not mirror the real guard and the others in that module drifting the same way.
-Stay inside the PR's scope — a defect in a file this PR does not touch went through Step
+Stay inside the PR's scope: a defect in a file this PR does not touch went through Step
 3, not a same-PR fix.
 
 Before widening across instances, check whether the fix belongs a level up.
@@ -162,7 +165,7 @@ ran).
 When the code re-derives something a caller already knows, or grows one branch per input
 shape seen today, pass the known value down instead.
 
-## Step 5 — Commit, validate, and push
+## Step 5: Commit, validate, and push
 
 Commit incrementally, one logical fix per commit, Conventional Commits in the casing the
 repo's `git log` uses.
@@ -170,7 +173,8 @@ repo's `git log` uses.
 Run the narrowest test for what you touched as you go, then the repo's full
 format/typecheck/test ladder once over the combined diff (a repo QA skill, when there is
 one, picks the right gates).
-Report failures verbatim; never call a finding fixed on the strength of the edit alone.
+Report failures verbatim, and never call a finding fixed on the strength of the edit
+alone.
 
 Push the branch once, before any reply goes out: `git push` in a plain git checkout, or
 `jj git push --bookmark <name>` when `.jj/` is present, per the git-vs-jj rule in
@@ -180,7 +184,7 @@ A `fixed` reply has to point at code the reviewer can open, and HQ's next round
 reads every reply against the pushed head, so `apply` refuses while the PR branch holds
 commits the PR does not.
 
-## Step 6 — Post the verdicts
+## Step 6: Post the verdicts
 
 Write one action per finding into `pr-<number>-<reviewer>-<review_id>-actions.toml` in
 the
@@ -215,7 +219,8 @@ spent on a reply to a bot.
 **A person's review:** draft every reply, then put the full text in front of the user
 with `AskUserQuestion` so it is unmistakable that something is about to be posted under
 their name.
-Set `replies_approved = true` only after they say yes; the script refuses the batch
+Set `replies_approved = true` only after they say yes.
+The script refuses the batch
 without it whenever an action carries reply text, which every action now does, so a
 human's review is always gated.
 A human thread is a conversation, so answer it: a bare resolve on a question the
@@ -250,7 +255,8 @@ helper, a sibling call site, another file).
 
 The 🚀 on each review's body is the signal that *that* review was actioned, so it lands
 last for that review and never lands at all if one of its threads failed.
-Post it per review as you finish that entry — don't hold all the rockets back until the
+Post it per review as you finish that entry, and don't hold all the rockets back until
+the
 whole `reviews` array is done, since a later review's `apply` failing shouldn't leave an
 earlier, already-fixed review still looking un-actioned.
 

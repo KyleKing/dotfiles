@@ -23,8 +23,8 @@ where its tics slip through (spatial verbs like "land" for plain facts, "too" wi
 nothing
 named, a question with no proposed answer).
 
-Related skills: `change-review-apply` actions a review someone left, and
-`change-review-apply-retroactive` sweeps merged PRs for reviews nobody actioned.
+Related skills: `change-review-apply` actions a review someone left, and also sweeps
+merged PRs for reviews nobody actioned.
 
 ## Queue and stacks
 
@@ -171,8 +171,9 @@ A red CI check is evidence only after you read its log
 (`gh-lazydispatch export diagnose <run-id>`).
 
 Tricks that work: subclass the PR's test class in a scratch file to reuse its
-fixtures; reproduce a race by patching an awaited call between two phases to do the
-competing write; run a flaky file several times with `--retry=0`, then the test alone.
+fixtures, reproduce a race by patching an awaited call between two phases to do the
+competing write, and run a flaky file several times with `--retry=0`, then the test
+alone.
 Keep evidence outside the checkout, because `second-look get` refuses untracked files.
 On macOS, a dead `make test-*` run can leave Postgres servers holding SysV shared
 memory:
@@ -234,7 +235,7 @@ reads them later and a scratch directory may be gone.
 - Link the narrowest source and state its conclusion in one sentence instead of
     retelling it.
     Argue from why a rule exists, not its wording
-- Audit every assertion in the hunk you opened, not only the one that prompted you
+- Audit every assertion in the hunk you opened, including the ones that did not prompt you
 - Your own confusion is a finding worth reporting
 - Start an optional, trivial comment with `Nit: `
 - Name symbols, not `file:line`, and skip `(line ###)` cross-references unless genuinely
