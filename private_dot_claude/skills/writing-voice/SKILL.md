@@ -115,6 +115,34 @@ Hold that reason across the session so the same tic does not come back in a new 
 Banning "delve", then "robust", then em dashes, one at a time, never converges.
 The six rules catch the class, not the instance.
 
+## Replying in a thread (Slack, feedback on someone's write-up)
+
+The user rewrites these drafts more than any other format, and in the same direction
+each time:
+
+- Bullets, one finding each, in one to three sentences.
+    Bold topic headers turn a reply into a report
+- Credit the reader's work inside the finding it supports ("your fix cut it by more than
+    95%"), and frame the next step as their work closing it ("those should all be
+    addressed by your psycopg 3 upgrade")
+- Keep the claim and the one number that proves it, and leave the method on request.
+    Minute timestamps, versions, metric definitions, and third environments go
+- Mark an inference as one in the user's own words ("my best guess", "not yet
+    verified").
+    The no-hedge rule cuts caveats nobody needs, never the line between what was
+    measured and what was guessed
+- Report an observation, never a cause the data cannot show.
+    "Sent only 75 since Dec 8" is measured, and "so its caller stopped" is not
+- Leave out topics that belong to another forum (a planning estimate for a meeting) and
+    process notes about who owns what ("so we shouldn't build them twice")
+- Recommend through the reader's ticket ("those tickets can be marked resolved by that
+    upgrade") rather than "I'd fold X into Y"
+
+Check every time and zone against the source before handing the draft over.
+The user retypes ranges by hand, so a draft in PT can come back posted in ET.
+
+The worked pair is in [voice-examples.md](voice-examples.md#thread-replies).
+
 ## Proposals and longer docs (Linear, design docs)
 
 Order: problem first, then options considered, then the decision.
