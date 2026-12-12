@@ -1,5 +1,4 @@
 tap "abhimanyu003/sttr", trusted: true
-tap "anomalyco/tap", "https://github.com/anomalyco/homebrew-tap.git", trusted: true
 tap "bartolli/codanna", trusted: true
 tap "jhlee0409/tap"
 tap "mcclowes/saggar", trusted: true
@@ -298,10 +297,15 @@ cask "firefox"
 cask "firefox-developer-edition"
 # Screen colour temperature controller
 cask "flux-app"
+# Monospaced low-vision reading font with distinct letters and numerals
 cask "font-atkinson-hyperlegible-mono"
+# Expanded family of low-vision reading fonts with variable weights
 cask "font-atkinson-hyperlegible-next"
+# Fira Code patched with Nerd Fonts developer icons
 cask "font-fira-code-nerd-font"
+# Fira patched with Nerd Fonts developer icons
 cask "font-fira-mono-nerd-font"
+# Hack patched with Nerd Fonts developer icons
 cask "font-hack-nerd-font"
 # Wireframing tool
 cask "frame0"
