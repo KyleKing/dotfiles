@@ -5,5 +5,17 @@ working fine: please don't worry or file an issue; just ignore this. Thanks![0m
 Warning: Some installed formulae are deprecated or disabled.
 The following formulae are installed as dependencies:
 
-  icu4c@78
   lua@5.4
+
+Warning: The following casks have the same name as core casks:
+  steipete/tap/codexbar
+  steipete/tap/repobar
+  steipete/tap/trimmy
+
+Their taps are in use, so you must use these full names throughout Homebrew.
+
+Warning: The following formulae have the same name as core formulae:
+  abhimanyu003/sttr/sttr
+  steipete/tap/peekaboo
+
+Their taps are in use, so you must use these full names throughout Homebrew.
