@@ -12,10 +12,10 @@ Warning: The following casks have the same name as core casks:
   steipete/tap/repobar
   steipete/tap/trimmy
 
-Their taps are in use, so you must use these full names throughout Homebrew.
+Some of these can be resolved with:
+  brew untap steipete/tap
 
 Warning: The following formulae have the same name as core formulae:
-  abhimanyu003/sttr/sttr
   steipete/tap/peekaboo
 
 Their taps are in use, so you must use these full names throughout Homebrew.
