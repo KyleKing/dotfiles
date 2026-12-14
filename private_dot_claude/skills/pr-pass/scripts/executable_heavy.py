@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-SLOTS = 1
+SLOTS = 2
 # A hung command would otherwise hold the slot for every checkout; HEAVY_TIMEOUT_S raises it for a known-long run.
 TIMEOUT_S = int(os.environ.get('HEAVY_TIMEOUT_S', '1800'))
 # The per-user temp dir, not $TMPDIR, so a sandbox that rewrites TMPDIR still shares the locks.

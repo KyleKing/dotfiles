@@ -36,7 +36,8 @@ format, then write the new piece the way that writer would.
 - Use text the user wrote or rewrote by hand: the "After" passages under Review comments
     and Thread replies in [voice-examples.md](voice-examples.md), their own Slack messages
     (`from:me`), and review comments they posted.
-    Text that opens with `AI Summary:` or `[AI Bot]:` is generated, so it never counts as a
+    Text that opens with `AI Summary:` or `_Bot investigation, validate before acting._` is
+    generated, so it never counts as a
     sample
 - Take different samples each time, because the same three passages pull every draft
     toward the same openings
@@ -112,23 +113,6 @@ restates the heading, an unnamed actor when the actor matters, and over-compress
 When a sentence needs a fact you do not have (a count, a cause, a time), leave a marked
 slot and ask.
 Never invent the number.
-
-## Stripping slop from docs or a diff
-
-Asked to deslop a README, docs, or a diff (default: the README plus everything changed
-against `main`), name each violation before rewriting, then prefer deletion: the best
-fix
-for a slop section is that it is gone.
-Beyond the prose, slop is structure a generator adds and no reader needs: a commands
-table
-restating `--help`, a features list restating the intro, a contributing section for a
-one-person repo, a roadmap nobody plans to build, docs that repeat the code below them,
-comments that narrate the change, docstrings on private helpers, tests that would pass
-with
-the feature deleted, and emoji headers.
-Keep every fact, number, and name in what survives, and ask before deleting a section
-the
-user may have written.
 
 ## Rejecting a draft
 

@@ -4,10 +4,10 @@
 `fetch` prints every un-acked bot review at once, one finding per open thread
 tied to it, using the thread's own comment as the prompt. `--review-id` targets one review outright, including a human's,
 which `fetch`'s default sweep never picks on its own.
-Every finding gets a reply, whatever its verdict, and every reply opens with
-`[AI Bot]: `. A thread nobody answers reads as unaddressed to the next reader
+Every finding gets a reply, whatever its verdict, and every reply's first line is
+`_Bot investigation, validate before acting._`. A thread nobody answers reads as unaddressed to the next reader
 and to the next round of a reviewer that re-reads its own threads, and the
-prefix is the only thing in a thread saying a model wrote what my account
+label is the only thing in a thread saying a model wrote what my account
 posted. `apply` refuses an action missing either.
 A bot's review is actioned without asking; replying into a person's thread
 needs `replies_approved = true` in the actions file, which the caller sets only
@@ -30,7 +30,7 @@ arrived at merge time or after it turns up. `status` and `sweep` also list every
 unchecked `- [ ]` in the pull request's own description, its `AI Summary:` comment,
 and in any review's own body (a bot's non-blocking ticket checklist, e.g.), since each
 one is a step a human still owes. `tick` checks boxes off in the description or the
-`AI Summary:` comment from a TOML file and appends one `[AI Bot]: ` comment to the
+`AI Summary:` comment from a TOML file and appends one labeled comment to the
 pull request saying how each box was settled: verified automatically, confirmed by the
 human, or left open on purpose.
 """
@@ -49,7 +49,11 @@ VERDICTS = ('fixed', *SKIP_VERDICTS)
 # it. Watch Doggo's own gate reads a reply from a write-access human as an argument
 # that can clear a blocking finding, so the prefix is the only marker of authorship
 # a later reader or a later round gets.
-AI_REPLY_PREFIX = '[AI Bot]: '
+AI_REPLY_LABEL = '_Bot investigation, validate before acting._'
+
+
+def is_labeled(text: str) -> bool:
+    return text.strip().split('\n', 1)[0].strip() == AI_REPLY_LABEL
 WATCH_DOGGO_APPROVED = '✅ approved'
 WATCH_DOGGO_MARKER = '<!-- watchdoggo-review '
 # ai-gh-pr.py's singleton marker; the two scripts must agree on it.
@@ -257,14 +261,14 @@ def validate(actions: list[dict], findings: list[dict], *, bot: bool, approved: 
         reply = (action.get('reply') or '').strip()
         if not reply:
             errors.append(f"{thread_id}: every finding needs a reply, whatever the verdict")
-        elif not reply.startswith(AI_REPLY_PREFIX):
-            errors.append(f"{thread_id}: a reply must open with {AI_REPLY_PREFIX!r}")
+        elif not is_labeled(reply):
+            errors.append(f"{thread_id}: a reply's first line must be {AI_REPLY_LABEL!r}")
     # A thread already resolved was actioned on an earlier pass; only an open one still owes a verdict.
     open_ids = {thread_id for thread_id, f in by_id.items() if not f['is_resolved']}
     missing = sorted(open_ids - {a.get('thread_id') for a in actions})
     errors += [f"{thread_id}: no verdict given" for thread_id in missing]
-    if body_reply is not None and not body_reply.startswith(AI_REPLY_PREFIX):
-        errors.append(f"body_reply must open with {AI_REPLY_PREFIX!r}")
+    if body_reply is not None and not is_labeled(body_reply):
+        errors.append(f"body_reply's first line must be {AI_REPLY_LABEL!r}")
     if not bot and not approved and (body_reply or any((a.get('reply') or '').strip() for a in actions)):
         errors.append(
             'replying to a person needs their go-ahead: ask, then set '
@@ -633,7 +637,7 @@ def ticked_body(body: str, texts: set[str]) -> str:
 
 def tick_report(ticks: list[dict], locations: list[tuple[str, str]]) -> str:
     where = ' and '.join(f"the [{label}]({url})" for label, url in locations)
-    sections = [f"{AI_REPLY_PREFIX}Settled checkboxes in {where}."]
+    sections = [f"{AI_REPLY_LABEL}\n\nSettled checkboxes in {where}."]
     for how, label in TICK_HOW.items():
         rows = [f"- {t['text']}\n  {t['note'].strip()}" for t in ticks if t['how'] == how]
         if rows:
