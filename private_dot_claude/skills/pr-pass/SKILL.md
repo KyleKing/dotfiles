@@ -1,233 +1,270 @@
 ---
 name: pr-pass
-description: Work a set of PRs, stacked or not, to green in up to four passes that merge base, action reviews, fix CI, and push, using Sonnet workers. Invoke explicitly.
+description: Work a set of PRs (stacked or not) to green in repeated passes. Each pass merges what is ready, merges the latest base, actions reviews, fixes CI, pushes, and cascades up any stack, with Sonnet workers running one PR at a time per checkout. Stops after four passes or once every PR is green with nothing left to action. Invoke explicitly.
 argument-hint: <me|peeps|"query"> <yes|no drafts> [dir globs], e.g. 'peeps no irm-1-* irm-2-*'
 disable-model-invocation: true
 ---
 
 # PR pass
 
-Target: `$ARGUMENTS`, three positional parts and nothing else.
+Target: `$ARGUMENTS`, three positional parts.
 
-1. Authors: `me` is every open PR the user authored, `peeps` adds those by
-    `app/coverbase-hq-bot`, `app/dependabot`, and `app/github-actions`, and anything else in
-    quotes is a `gh pr list --search` query (`"label:deps"`).
-    `status.py --authors <value>` resolves it per repo and pulls in each match's whole
-    stack.
-    A query that matches nothing in a repo fails, so fix the query or narrow the globs
-1. Drafts: `yes` keeps drafts, `no` drops units with no ready PR (`status.py --draft`)
-1. Directory globs to use, where none means every candidate directory
-
-From inside a checkout with no directory named, the pool is that checkout alone.
-From a parent of several checkouts, group the child checkouts by `origin`, and each repo
-with matching open PRs becomes its own pool, narrowed by the globs.
-Repos run in the same passes, each directory staying inside its own repo.
-
-Bot PRs are worked like any other, Dependabot's included.
-Before the first push to a bot PR, remove the label that tells the bot it still
-maintains the branch (HQ's is in `hq-review-merge`), so its next round doesn't race the
-push.
+1. Authors. `me` is the user's open PRs. `peeps` adds `app/coverbase-hq-bot`,
+    `app/dependabot`, and `app/github-actions`.
+    A quoted value is a `gh pr list --search`
+    query.
+    `status.py --authors <value>` resolves it per repo and pulls in whole stacks;
+    a query that matches nothing in a repo fails, so fix the query or narrow the globs
+1. Drafts. `yes` keeps them, `no` drops units with no ready PR (`--draft`)
+1. Directory globs. None means the current checkout, or every child checkout when run
+    from a parent, grouped by `origin` into one pool per repo
 
 The main thread coordinates and never edits code.
-Sonnet workers do the per-PR work, one PR per checkout at a time.
-Reviews follow `change-review-apply`, merge-forward rules follow `pr-stacking`, and HQ
-interaction and merging follow `hq-review-merge`.
+Sonnet workers do per-PR work, one PR per checkout at a time, following
+`references/worker.md`.
+Review work is `change-review-apply`, stacks are `pr-stacking`, and HQ interaction and
+merge policy are `hq-review-merge`; read those instead of restating them.
 
 ## Authority granted by invocation
 
-Invocation covers, on the branches in scope:
+Commit and push on in-scope branches (merge commits included), remove a bot's
+maintenance label before the first push to its PR, add `hq-bot-fix` and post the review
+that names the fix, retitle a PR and rewrite its AI Summary through the repo's writeup
+path, write the challenge comment, prepend a blockers block (unattended runs), and flip
+a
+validated green PR to ready.
+Never force-push, rebase a branch an open PR depends on, or touch a branch outside the
+set.
 
-- committing and pushing, including sync merge commits, which overrides the push limits
-    in the global rules and `change-review-apply`
-- removing a bot's maintenance label, adding `hq-bot-fix`, and posting the review that
-    names the fix for HQ (a plain comment on the user's own PR, where GitHub refuses one)
-- retitling a PR, rewriting its AI Summary through the profile's PR-writeup path, writing
-    the challenge comment, and the blockers block (Unattended runs)
-- flipping a PR to ready once its challenge is validated and CI is green
-- opening a follow-up PR for salvaged commits (worker step 6), unless the user excludes
-    it at approval
+## State lives on disk
 
-It does not cover force-pushing, rebasing a branch an open PR depends on, or touching
-any branch outside the approved set.
-
-## Merge policy
-
-The coordinator merges per `hq-review-merge`, with each repo's default profile unless
-the user named one.
-Before every merge, queued or `--admin`, run `ai-cr-review.py status --pr <n>`.
-A pending review means the PR is not ready: action it, or bypass a finding only under
-the light profile's rules and name it in the report.
-When a PR is blocked on Kyle (a peer gate, a security or scope call), open it in Chrome
-and ask in the same pause rather than listing it as waiting.
-In Coverbase repos HQ owns a PR's fixes by default: add `hq-bot-fix`, first posting a
-review that names the fix when HQ's own review did not, and fix locally only in the
-cases `hq-review-merge` lists.
+`$(git rev-parse --git-common-dir)/pr-pass.json` in the first checkout of each repo
+holds the profile, lane assignments, each directory's last branch, the pass counter,
+and per-pass outcomes.
+`pr-pass-rules.md` beside it holds what every worker prompt points at: the authority
+line, the `HK=0` and heavy-job rules, Docker lanes, the unattended rule, known CI noise,
+and the repo profile.
+Re-read both at the start of every pass so a compaction loses nothing.
 
 ## Pass 0: settle scope (once)
 
-1. Check each directory: same `origin` as its pool, `git status --porcelain` empty, and
-    no `MERGE_HEAD`, `rebase-merge`, or `CHERRY_PICK_HEAD`.
-    A dirty or mid-operation directory is probably the user or another agent: report it
-    and drop it, never clean, stash, or reset it.
-    If `.jj/` exists, stop and ask, because the worker playbook assumes plain git.
-    Refresh each clean directory one at a time, so hooks never run in parallel:
-    `git checkout <trunk> && git fetch --prune origin && git pull --prune`.
-    Then prune its stale local branches (upstream `[gone]`, or every PR for the head
-    `MERGED` or `CLOSED`) with `references/worker.md` step 6.
-    Record each directory's branch in `pr-pass.json`, and list commits from the last 20
-    minutes on any local branch
-    (`git log --all --since=20.minutes.ago --format='%h %cr %an %s'`), since a recent
-    commit means someone may still be working there
-1. Run `${CLAUDE_SKILL_DIR}/scripts/status.py --authors <a> --draft <d>` from one checkout
-    per repo.
-    It prints each unit (a stack bottom-up, or a single PR) and what every PR still needs:
-    conflicts, commits behind base, failed or pending checks, warning annotations, and
-    reviews with open threads.
-    Never re-derive any of this with ad-hoc `gh` calls
-1. Build the repo profile and assign each unit to a directory and lane, following
-    `references/profile-and-lanes.md`
-1. Challenge every PR (below) and add each verdict to the table.
-    Dispatch a PR's worker as soon as its own challenge is validated rather than waiting
-    for every verdict
-1. Show one table (unit, directory, needs, verdict) and the repo profile, and get a single
-    approval with AskUserQuestion that also asks whether the run is unattended.
-    Lead that question with a warning for every directory with commits in the last 20
-    minutes, naming them, so the user can drop it
-
-Write the profile, assignments, Docker lanes, and pass counter to
-`$(git rev-parse --git-common-dir)/pr-pass.json` in the first checkout of each repo, and
-re-read it at the start of every pass rather than relying on memory.
-Beside it, write `pr-pass-rules.md`: the authority list, the `HK=0` and heavy-job rules,
-the Docker lanes, the unattended rule when it applies, known CI noise, and the repo
-profile.
-Every worker prompt points at that file rather than restating it.
-A directory added mid-run is laned the same way.
+1. Each directory must share its pool's `origin`, have a clean `git status --porcelain`,
+    and no `MERGE_HEAD`, `rebase-merge`, or `CHERRY_PICK_HEAD`.
+    A dirty or mid-operation directory belongs to someone else: report and drop it, never
+    clean it.
+    `.jj/` present means stop and ask.
+    Refresh clean ones one at a time (`git checkout <trunk> && git pull --prune`), prune
+    stale branches (Cleanup), and list commits from the last 20 minutes on any branch,
+    since a recent commit means someone may still be working there
+1. Run `scripts/status.py --authors <a> --draft <d>` from one checkout per repo.
+    It is the one read of what each PR needs (conflicts, behind-base, failed and pending
+    checks, warnings, open threads, draft, review decision, merge state).
+    Don't re-derive it with ad-hoc `gh` loops
+1. Build the repo profile from `AGENTS.md`/`CLAUDE.md` and project skills: the PR-writeup
+    path (repo script, else `~/.config/my_config/ai-gh-pr.py`), skills for ordered
+    artifacts (migrations, changelog fragments), the targeted-test command, forbidden
+    commands, which tests need Docker, running stacks (`docker ps`), and per-checkout env
+    a non-interactive shell lacks (`COMPOSE_ID` via `mise exec --`)
+1. Assign each unit to one directory for the whole run so it stays warm.
+    Docker PRs queue in at most two Docker directories, hot stacks first; every other
+    directory is Docker-free.
+    A stack stays in one directory, and its next PR starts only after the one below pushed
+1. Challenge every PR (below) and dispatch each one's worker as soon as its verdict is
+    sound, without waiting for the whole table
+1. Ask for one approval with AskUserQuestion: the table (unit, directory, needs,
+    verdict), the profile, a warning naming any directory with recent commits, and
+    whether the run is unattended
 
 ## Challenge every PR
 
-Argue against each PR with `change-review`'s "Challenge the premise" questions, and
-check
-whether it fights the repo's conventions and whether its scope matches its title.
-In irm, judge a user-visible PR's scope on its cloud preview (`pr-previews`).
-Bot PRs get the same bar: a Dependabot bump that breaks an API, or an HQ fix for the
-wrong cause, is a finding.
+Argue against each PR with `change-review`'s "Challenge the premise": is the problem
+real and proven, does it fight repo conventions, does the scope match the title.
+In irm, judge user-visible scope on its preview (`pr-previews`).
+Bot PRs get the same bar.
 Judge review findings by `change-review-apply/references/challenging-bot-findings.md`.
 
-An objection to the premise or design is a question for the user (a blocker when
+`scripts/challenge.py <pr> <validated|objection> "<note>"` keeps one verdict comment per
+PR and edits it in place.
+`objection` carries the evidence; `validated` carries at most two sentences a future
+session needs.
+Read it first on every pass, and rerun the challenge only when commits since its
+timestamp change scope or implementation.
+An objection to premise or design is a question for the user (a blocker when
 unattended), and no worker polishes that PR until it is answered.
-A sound PR with a wrong or stale title or summary gets both rewritten through the
-PR-writeup path, as does any PR whose scope changes or context grows during the run.
-A valid premise with a change that misses the cause (a no-op fix for a real flake) gets
-the cause investigated in the run: fix it on that PR, or open a new PR and close the old
-one with a comment linking it.
+A sound PR with a stale title or summary gets both rewritten.
 
-`${CLAUDE_SKILL_DIR}/scripts/challenge.py <pr> <validated|objection> "<note>"` keeps
-each
-verdict in one PR comment, edited in place, which HQ's description rewrites can't erase.
-Record `objection` with its evidence, and `validated` once the PR is sound and green
-with
-nothing left to action, with a note of at most two sentences (what was checked, what was
-deliberately left).
-Read that comment first every pass.
-Rerun a validated PR's challenge only when commits after its timestamp change scope or
-implementation: scan the messages, then the diff, and revalidate only on a real change.
-
-## Machine load
-
-Before dispatching each pass, check `uptime` against `sysctl -n hw.ncpu` and free memory
-(`vm_stat` or `memory_pressure -Q`).
-Load past about 1.5x the core count, or swapping, means the machine is saturated: run
-only one Docker lane this pass, still dispatch every Docker-free directory, and resume
-two Docker lanes once load settles.
-Look for the cause in `lockq.sh` (a holder past 20 minutes of wall-clock time, whatever
-its CPU) and `docker stats --no-stream`.
-Never start a stack to keep it warm under load, and treat an idle stack as one to stop.
+**Prove a premise before briefing a fix for it.**
+Check the authoritative source (PR body and comments, the log line, the run page) with a
+query you have seen return a positive.
+On 2026-12-13 a grep that never matched reported "no screenshots" on two PRs carrying
+22, and the worker built an approval gate for a case that did not exist.
 
 ## Each pass
 
-1. Re-run `status.py --json` for the approved PRs.
-    A PR behind trunk with nothing else open counts as done, and a test annotation on a
-    file outside the PR's diff is not the PR's.
-    An author-scoped run re-lists each pass and adds PRs opened mid-run, and a
-    query-scoped run keeps its pass 0 list.
-    A PR with open review threads gets a worker this pass whatever its `review_decision`,
-    and is never reported as waiting on review while `needs` holds anything but the
-    approval.
-    Use `draft`, `review_decision`, and `merge_state` to merge or flip ready without
-    extra `gh` calls.
-    Stop when `done` is true or four passes have completed
-1. Before dispatching to a directory, compare its branch with the one `pr-pass.json` says
-    the last worker left.
-    A change with no worker there means someone else took the checkout: drop it for the
-    rest of the run, requeue its PRs, report it, and never switch it back
-1. Dispatch per directory, bottom of each stack first, one worker per directory at a time.
-    Launch every directory's first worker in one message, and start a directory's next PR
-    as soon as its worker returns.
-    A stacked PR is ready only once the PR below it has pushed
-1. Worker prompt: `Agent` with `model: "sonnet"`, pointing at
-    `${CLAUDE_SKILL_DIR}/references/worker.md`, plus only that PR's status entry, its
-    directory, `pr-pass-rules.md`, the pass number, and what the PR below just pushed.
-    Skip a `done` PR whose base did not move.
-    Never drop the `HK=0` and heavy-job rules from the rules file, because they stop
-    parallel typecheckers from exhausting the laptop's memory.
-    Every agent the coordinator starts, in a pass or outside one, pushes, reports, and
-    stops, and never takes a PR through review to a merge
-1. When a PR in the run merges or closes, its next worker (same directory, briefed with
-    the previous worker's report so it knows why each commit exists) runs only
-    `references/worker.md` step 6, which cleans up its local branch
-1. While workers run, `${CLAUDE_SKILL_DIR}/scripts/lockq.sh` shows the heavy-job lock.
-    Inspect a holder past about 20 minutes (container CPU and memory, database activity),
-    kill a thrashing run, and send its worker narrower targets
-1. Keep `~/.config/my_config/ai-pr-wait.py owner/repo#N ...` running in the background on
-    every PR in the pass, restarting it on each exit (first review, push, CI result,
-    comment, or merge), and open the review and CI yourself on each event
-1. Collect reports.
-    Questions come to you, never to the user directly: batch them into one
-    AskUserQuestion per pause, keep working whatever they don't block, and never hold one
-    longer than two passes.
-    Act on answers by posting approved replies with `ai-cr-review.py apply`, or by starting
-    a fresh Sonnet agent with a short handoff, never `SendMessage` into a large worker.
-    A wrong conflict resolution costs far more than a question, so ask liberally
-1. Errands with no checkout work (an approved reply, flipping ready, a merge) go to a
-    Haiku agent or the coordinator, not a lane worker
-1. Append the pass's outcome per PR to `pr-pass.json`: merged, fixed, pushed, left open,
-    branch deleted, follow-up opened
+1. Re-read `pr-pass.json`, re-run `status.py --json`, and re-list author-scoped PRs so
+    ones opened mid-run join.
+    A PR behind trunk with nothing else open is done (squash needs no sync).
+    A test annotation on a file outside the PR's diff is not the PR's.
+    Stop when `done` is true or after four passes
+1. Check machine health (Resource pressure)
+1. A directory whose branch changed with no worker there was taken by someone else:
+    drop it for the run, requeue its PRs, report it, never switch it back
+1. Merge first (Merge pass), because each merge can make other PRs conflict
+1. Dispatch per directory, bottom of each stack first, all directories in one message.
+    Brief from the state `status.py` just printed, never from memory: on 2026-12-13 a
+    brief said a PR "merged main earlier" after main had moved twice
+1. Keep `~/.config/my_config/ai-pr-wait.py owner/repo#N ...` in the background on the
+    pass's PRs and restart it on each exit.
+    A worker's report says what it did, not what the PR's CI or review now says
+1. Collect reports, settle questions (Questions), append outcomes to `pr-pass.json`,
+    start `sleep 600` in the background, and end the turn.
+    Never watch CI, arm a Monitor on checks, or poll `gh pr checks`
 
-## Unattended runs
+### Worker prompt
 
-When the user answers in pass 0 that the run is unattended, never pause on
-AskUserQuestion afterward, and read `references/unattended.md` for where blocking
-questions go instead.
+`Agent`, `model: "sonnet"`, pointing at `references/worker.md` and `pr-pass-rules.md`,
+plus the directory, the pass number, the PR's status entry, and what the PR below just
+pushed.
+State the defect and the invariant, never the fix's shape.
+Every agent the coordinator starts, in or outside a pass, pushes, reports, and stops: it
+never waits on HQ rounds or merges.
+A fix the user marked priority ships as a draft on its first working commit; a test or
+preview check is a second agent's job after the push.
 
-## Between passes
+### Merge pass
 
-Report the pass in a few lines (what moved, what is red, what waits on the user), then
-say
-this is a safe point for the user to type `/compact`, since the state file makes it
-lossless.
-Wait at least 10 minutes before the next pass: start `sleep 600` with
-`run_in_background` and end the turn.
-Never watch CI, arm a Monitor on checks, or poll `gh pr checks`, because the next
-`status.py` run finds what CI and the bots turned up.
+1. Candidates are `status.py` entries with merge state CLEAN (or UNSTABLE with only known
+    noise), review decision APPROVED, and no open threads or checkboxes.
+    Confirm with `~/.config/my_config/ai-cr-review.py status --pr <n>` from a checkout of
+    that repo, always with `--pr`
+1. Merge per `hq-review-merge`, then confirm the PR joined with GraphQL
+    `isInMergeQueue`.
+    Stacks merge bottom-up
+1. After merges land, give every PR that went DIRTY a sync worker in the same pass,
+    because the queue drops a conflicting PR without saying so.
+    Leave a PR at the back of the line DIRTY when `hq-review-merge`'s ordering says so
+1. An HQ-authored PR escalated only for author identity (`own_identity`,
+    `author_not_listed`) with a validated challenge gets the coordinator's
+    `gh pr review --approve`, then merges.
+    A peer gate on the user's own PR goes to the user
 
-## Cleanup
+### Recurring failures are one fix
 
-Once the loop ends, refresh each directory still in the pool one at a time, as in pass
-0,
-and prune its stale branches with `references/worker.md` step 6.
-Skip a directory that was dropped, is dirty, or has commits from the last 20 minutes,
-and say which.
+When one CI failure class shows up on a second PR in a run, stop fixing it per PR: open
+one PR that makes it fail loudly at its source and fixes the existing instances.
+On 2026-12-13 duplicate OpenAPI model names silently broke generated TypeScript on seven
+PRs before hq#5159 made the schema export reject them.
 
-## Final report
+### Slop-strata and detest
 
-The pass 0 table beside the final one, then what is still open and why, what waits on a
-decision, each escalation and where it landed, every local branch deleted, and every
-follow-up PR opened (or salvaged commit list reported).
-Lead with the lines that change the user's next action.
-Delete `pr-pass.json` once every PR is done, and keep it when something is open, saying
-which.
+Once per PR, on the head that will merge, never per pass.
+The worker runs both on its last code-changing push and records each finding's
+resolution in the AI Summary.
+Workers skipped this on most PRs on 2026-12-13, so before merging, a PR whose reports
+lack `slop_detest` for a code-changing head gets a short errand agent to run them.
+Neither blocks the merge.
+
+## Questions
+
+Workers' questions come to the coordinator, never straight to the user.
+
+- Decide it yourself when the repo, memory, a stated preference, or a safe default
+    answers it, and record the decision in the report.
+    A worker's "you may want a cap" tradeoff is the coordinator's call unless it touches
+    security, data loss, or scope
+- Verify every fact a question rests on before asking; a question about an unchecked
+    premise wastes the user's answer
+- Ask only what changes your next action, batched into one AskUserQuestion per pause,
+    recommended option first, each question standing alone.
+    Never fold a direction change (a new repo config key, a gate, whether to persist
+    something) into a list of tradeoffs to accept; ask it alone.
+    For a metric or category definition, offer the competing definitions, not a threshold
+- When the recommended option would settle it and the deciding fact is checkable (the
+    alarm exists, the PR is superseded, a memory states the priority), decide, and list
+    it in the next report under "Decided for you" so a reversal is one reply
+- When a PR blocks on the user, open it in Chrome in the same pause
+- Every answer is a tracked ask: write it to the board or state file at once, because
+    free-text answers often add scope that otherwise lives only in the transcript
+- Unattended: never AskUserQuestion after pass 0.
+    `scripts/blockers.py set <pr> --file <md>` puts the question at the top of the PR body
+    in the user's voice (the one sanctioned body edit).
+    Keep working everything it does not block, read replies next pass, `clear` once
+    answered, and never hold a question longer than two passes
+
+## Resource pressure
+
+Before each dispatch: `uptime` against `sysctl -n hw.ncpu`, `memory_pressure -Q`, and
+`scripts/lockq.sh`.
+Load past about 1.5x cores, or swapping, means one Docker lane this pass and every
+Docker-free lane as normal.
+A lock holder past about 20 minutes is suspect: inspect it, kill a thrashing run, and
+give its worker narrower targets.
+Never start a stack only to keep it warm.
+
+Postgres `initdb` failing with "No space left on device" while disk is free means the
+SysV shared-memory slots (`kern.sysv.shmmni`, often 32) are full of segments from dead
+test servers.
+`ipcs -m -o -p` lists them; remove only those with zero attaches whose creator PID is
+gone (`kill -0` fails), with `ipcrm -m <id>`.
+
+## Stalls
+
+"Waiting on its own background work" is a stall.
+On the first notice for a priority item, and the second for any other, message the agent
+to push what it has and report, then hand the rest to a fresh agent.
+Check a priority agent after 15 minutes without a push (`git log origin/<branch>`).
+A lane changes hands only after its owner reports; check `ListAgents` first.
+
+## Judgment
+
+- Before opening a fix PR, list open PRs by every `peeps` author for the same file or
+    symptom
+- An approval covers the diff the user saw; a later commit that widens it (named reads
+    to a wildcard) goes back to the user, admin merges included
+- Do what the instruction names. "Revert" is a full revert; keeping part is a question
+- Prove an infra precondition on the authoritative source (the writer, not a replica)
+- A broad delegation is not approval for a specific merge: name the PR, or record the
+    merge as made on delegation
+- On a direct squash merge, pass `--subject` and `--body` so HQ's co-author trailer
+    stays out
+- Size the bot label to the post: short replies open with
+    `_Bot investigation, validate before acting._`, and the full banner is for long posts.
+    Every link points at the exact message or line holding the context (Slack:
+    `/p<ts>?thread_ts=<parent>&cid=<channel>`, built from ids you read)
+- HQ owns a PR's fixes by default (`hq-bot-fix`); a local worker takes one only in the
+    cases `hq-review-merge` lists.
+    Errands with no checkout work go to Haiku or the coordinator
 
 ## Improve HQ while running (Coverbase repos)
 
-Use idle time between passes to audit HQ and land fixes.
-Read `references/hq-audit.md` before starting the first audit.
+Use idle time between passes to audit HQ read-only into `ai-output/hq-audit/<date>/`,
+then turn ranked findings into PRs through the same lanes.
+Haiku for lookups, Sonnet for lanes and ops audits, Opus for judging review quality and
+design.
+Benchmark HQ Review against human reviews of the same PRs (what people caught that HQ
+missed, what authors acted on), fold in workers' `hq_findings`, and treat a PR closed
+for
+an unproven premise as an eval case.
+
+## Between passes and cleanup
+
+Report each pass in a few lines (moved, still red, waiting on the user) and say it is a
+safe point to `/compact`.
+
+When the loop ends, refresh each pooled directory one at a time, skipping and naming
+dropped, dirty, or recently-committed ones.
+Then prune local branches: `[gone]` upstreams and branches whose PRs are all MERGED or
+CLOSED.
+Salvage work a squash merge never got (compare `git cherry -v` with `gh pr diff`) onto a
+fresh branch from trunk by cherry-pick, report it, and `git branch -D` the old one.
+Never delete an open PR's remote branch or a branch with a commit from the last 20
+minutes.
+
+## Final report
+
+The pass 0 table beside the final one, then what is open and why, decisions waiting on
+the user, and each escalation with its ticket or branch.
+Lead with what changes the user's next action.
+Delete `pr-pass.json` only when every PR is done.
+After a long run, `decision-retro` over its merged PRs and transcript turns what got
+redone into skill and memory edits.

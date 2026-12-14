@@ -1,228 +1,147 @@
 # Per-PR worker playbook
 
-You own one PR in one checkout for one pass.
-You may commit and push its branch.
-The coordinator's prompt gives you the PR's status entry, the directory, the repo
-profile, and the pass number.
-Work only in that directory, and only on that PR's branch.
-If the checked-out branch changes under you to one you did not switch to, someone else
-is using the checkout: stop at once, touch nothing more, and report it.
-Your shell's cwd resets to a default between Bash calls, not to your directory, so every
-command that touches the repo (`sync.sh`, `heavy.sh`, bare `git`) needs an explicit
-`cd <your directory> &&` prefix even mid-task.
-A bare `sync.sh`/`heavy.sh` call silently runs
-against whatever the default cwd is checked out to, switching and merging a branch you
-don't own.
-Never create a git worktree, a scratch database, or an ad-hoc container, and never
-`git stash`.
-Do the work yourself: never spawn or fork a sub-agent, because a second agent in the
-same
-checkout races your edits and its report cannot be trusted over the repo state.
+You own one PR in one checkout for one pass, and may commit and push its branch.
+The coordinator's prompt gives the PR's status entry, the directory, the repo profile
+(`pr-pass-rules.md`), and the pass number.
 
-Other workers run in sibling checkouts at the same time, and hook typecheckers take
-gigabytes each, so in a pr-pass run every `git commit`, `git merge --continue`, and
-`git push` skips the local hooks with `HK=0` and CI judges the change.
-Set it on the one command (`HK=0 git commit ...`), never export it, and never carry it
-outside a pr-pass run.
-The tradeoff is that a format or lint miss costs a CI round instead of a local fix, so
-run the repo's formatter on the files you touched when it is cheap.
-Never use `--no-verify`.
-Run any local test or typecheck through `<skill-dir>/scripts/heavy.sh <command>`, which
-queues on one machine-wide lock, and never run those bare.
+## Ground rules
 
-Move fast. The coordinator runs up to four passes, and CI is the full-suite backstop.
-Once your last round is committed and pushed, report and end the run.
-Never wait on CI or a review (`gh pr checks --watch`, a poll loop, a background watcher,
-or a Monitor), never merge, and never run `mise run ci` or any full local ladder: the
-next pass's `status.py` reads the real CI run.
-Run only section 4's targeted tests, in the foreground, and report their real result.
+- Work only in your directory and only on your PR's branch.
+    If the branch changes under you to one you did not switch to, stop, touch nothing,
+    and report it
+- Your shell's cwd resets between Bash calls, so prefix every repo command (`sync.sh`,
+    `heavy.sh`, `git`) with `cd <dir> &&`; a bare call acts on another checkout's branch
+- Never create a worktree, scratch database, or ad-hoc container, never `git stash`, and
+    never spawn a sub-agent
+- Every `git commit`, `git merge --continue`, and `git push` runs with `HK=0` on that one
+    command (never exported, never outside a pr-pass run), because hook typecheckers in
+    parallel checkouts exhaust memory.
+    Run the formatter on files you touched when cheap.
+    Never `--no-verify`
+- Any local test or typecheck goes through `<skill-dir>/scripts/heavy.sh <command>`,
+    which queues on one machine-wide lock
+- Push, report, and stop.
+    Never wait on CI or a review (no `--watch`, poll loop, Monitor, or background
+    watcher), never merge, never run a full suite (`mise run ci` or equivalent).
+    The next pass reads real CI
+- Write test output to a file and read the summary from it; `| head` hid the failing
+    test's name twice
+- One ambiguous local failure means push and let CI name it, never a rerun
+- A prompt asking for a new test or preview check still pushes the fix first, as soon as
+    it compiles
 
 ## 1. Sync with the base
 
-If the PR is merged or closed, skip to step 6.
+If the PR already merged, or the branch holds commits its squash-merged PR never got,
+move that work to a fresh branch from the base (Cleanup in `SKILL.md`) and report it.
 
-Run `<skill-dir>/scripts/sync.sh <pr>` from the directory.
-It checks the tree is clean, switches to the branch, fast-forwards it from origin, and
-merges the PR's base as GitHub reports it (the only safe direction in a stack).
+Run `<skill-dir>/scripts/sync.sh <pr>`: it checks the tree, switches and fast-forwards
+the branch, and merges the PR's base as GitHub reports it.
 
-- Exit 0: continue
-- Exit 2: a precondition failed. Stop and report it verbatim
-- Exit 1: conflicts are in the tree. Resolve each file by reading both sides' intent
-    from the markers and the commits that produced them (`git log -p --merge -- <file>`),
-    never by preferring a side wholesale.
-    Commit the merge once it is correct against the base, with `HK=0 git commit`.
-    If the base has since landed something that duplicates this branch's code, drop the
-    duplicate in a separate follow-up commit, so a reviewer can see which half broke
-    anything.
-    When the right resolution depends on intent you cannot recover from the code, the
-    PR, or the linked ticket, leave the merge uncommitted, stop, and return the question
+- Exit 0: continue. Exit 2: a precondition failed; stop and report it verbatim
+- Exit 1: conflicts. Resolve each file from both sides' intent
+    (`git log -p --merge -- <file>`), never a side wholesale, and commit the merge with
+    `HK=0`.
+    Code the base already landed that duplicates this branch goes in a separate
+    follow-up commit.
+    When intent can't be recovered from the code, PR, or ticket, leave the merge
+    uncommitted and return the question
 
-After any merge that brought in new commits, reseat ordered artifacts the base move made
-stale: use the repo profile's skill for them (a migration-rebase skill, for instance)
-and
-confirm the ordering is single-headed before moving on.
+After any merge that brought commits:
+
+- Lint every file git touched, including auto-merged ones: clean auto-merges left
+    duplicate import blocks and a twice-defined function on four PRs on 2026-12-13
+- Reseat ordered artifacts (migrations, changelog fragments) with the profile's skill and
+    confirm a single head
+- In a repo that generates a client from a schema, regenerate it and check for renamed
+    or prefixed types
 
 ## 2. Action the reviews
 
-Hold the PR to the coordinator's verdict and keep challenging it as you work.
-Challenge review findings per
-`change-review-apply/references/challenging-bot-findings.md`.
-Push back on the PR's own approach or premise when the evidence says so, and return an
-objection you cannot settle as a question rather than polishing around it.
+Hold the PR to the coordinator's verdict and keep challenging it.
+Invoke `change-review-apply` with three overrides: escalations and replies to a human's
+review come back in your report, not an AskUserQuestion; its full ladder becomes the
+targeted tests in section 4; and you don't wait for the next review.
 
-Invoke `change-review-apply` for this PR, with three overrides:
-
-- Its step 3 escalations and any reply to a human's review come back to the coordinator
-    in your report instead of an AskUserQuestion.
-    Do everything else first
-- Its step 5 full ladder is replaced by the targeted tests below
-- Do not wait for a new review to land after pushing, because the next pass picks it up
-
-When a finding's validity turns on product intent, read the ticket named in the branch
-or PR title (Linear, or whichever tracker the repo uses) and the thread it came from
-before deciding.
-Then read the PR's summary comment and description: a decision recorded there after the
-ticket was written outranks the ticket text a bot quotes back.
-When the two disagree and nothing records which one won, that is a question, not a
-verdict.
-A fix must not undo the PR's stated purpose: a perf PR that answers a finding by
-reintroducing the cost it removes has not fixed it.
-Find a fix that keeps the purpose,
-or return the conflict as a question.
-
-Post a reply that points at a fix only once that fix is pushed, including a fix that
-lands on another PR in the stack.
-Send every reply for a push in one `apply`, and never answer a thread twice for the same
-head (`challenging-bot-findings.md` says why).
-Hand a fix to HQ (`hq-bot-fix`) by default and fix locally only in the cases
-`hq-review-merge` lists.
-When HQ takes it, push nothing and report.
-
-A manual step the PR asks a human to take (a production database write, a deploy, a
-console setting) is never a worker's, even when the exact command is written out.
-Leave it, and leave its checkbox unticked.
-
-In a stack, "unused" means unused by every PR above this one too: grep their branches
-(`git grep <name> origin/<head-above>`) before deleting a helper, export, or type.
+- When validity turns on product intent, read the ticket and its thread, then the PR's
+    summary and description; a later recorded decision outranks ticket text a bot quotes.
+    Disagreement with no record of which won is a question
+- A fix must keep the PR's stated purpose; one that reintroduces what the PR removes has
+    not fixed it
+- Reply that a finding is fixed only after the fix is pushed (on this PR or another in
+    the stack), send all replies for a push in one `apply`, and never answer a thread
+    twice for the same head
+- Hand fixes to HQ (`hq-bot-fix`) by default; fix locally only in the cases
+    `hq-review-merge` lists, and when HQ takes it, push nothing
+- A manual step the PR asks a human to take (prod DB write, deploy, console setting) is
+    never yours; leave its checkbox unticked
+- In a stack, "unused" means unused by every PR above too
+    (`git grep <name> origin/<head-above>`)
+- When you decline part of a finding or see a tradeoff, decide with a stated default and
+    report it as a decision, not an open-ended question
 
 ## 3. Fix CI failures and warnings
 
-Take the failed checks and warning annotations from the status entry.
-The run predates this pass's base merge, so first re-run any failing check that is cheap
-locally (a lint or AST guard, one test file): a failure inherited from a stale base
-often
-disappears with the merge.
-For each, pull the failure with `gh-lazydispatch export diagnose <run-id>` (the run id
-is in the check's link), not `gh run view --log`.
+Take failed checks and warnings from the status entry; the run predates your base merge,
+so re-run cheap failing checks locally first.
+Read each failure with `gh-lazydispatch export diagnose <run-id>`.
 
-- Fix the class, not the first instance: a red job stops at its first error, so sweep
-    the diff for the siblings before pushing
-- Warnings count when this PR's diff introduced them or touches the flagged line.
-    Pre-existing warnings elsewhere are an escalation, not a same-PR fix
-- A Node.js runtime deprecation warning is a stale action pin.
-    If the base merge already bumped it, it clears on push.
-    If the base still carries it, escalate it once for a repo-wide fix rather than
-    patching each PR.
-    When no release of that action runs on a newer Node, add it to `NODE_NO_UPGRADE` in
-    `<skill-dir>/scripts/status.py` and say so in the report
-- A failure that looks transient (network, runner, registry) gets one
-    `gh run rerun <run-id> --failed` and no code change
-- A failure inherited from the base shows the same way on the PR below, so fix it at the
-    lowest PR that owns the file, and say so in the report if that is not this PR
+- Fix the class: a red job stops at its first error, so sweep the diff for siblings
+- A warning counts when this diff introduced it or touches its line; others are
+    escalations
+- A Node.js deprecation warning is a stale action pin: clears on push if the base bumped
+    it, else escalate once for a repo-wide fix, or add it to `NODE_NO_UPGRADE` in
+    `status.py` when no newer release exists
+- A transient failure (network, runner, registry) gets one `gh run rerun --failed`
+- A failure inherited from the base is fixed at the lowest PR that owns the file
 - A failure in a file this PR touches is this PR's until the same test fails the same way
-    on the base; "flaky locally" is not a diagnosis
-- Pending checks are not yours this pass
+    on the base.
+    A test asserting old behavior the PR changed on purpose is fixed in the
+    test
+- Pending checks are not yours
 
 ## 4. Validate narrowly
 
-Do not run tests locally. CI runs the full suite on push and the next pass's `status.py`
-reads the result, so a local run only adds queue time.
-Run a test locally only to reproduce a CI failure you are fixing, and then only the
-failing file or node id, through `heavy.sh`.
-A PR with a merge-only head runs nothing locally.
-Never run a full suite.
-Never revert, stash, or comment out a fix to watch its test fail, and argue causation
-from
-the diff and the failure instead.
-Use Docker only to reproduce a CI failure, only when the coordinator names your
-directory as a Docker lane, and then only that checkout's own stack (its `COMPOSE_ID`),
-through `heavy.sh`.
-Worker shells skip the user's shell activation, so env a checkout sets through mise or
-direnv (`COMPOSE_ID` among it) is missing: run Docker targets as
-`heavy.sh mise exec -- make ...` and check the resolved `COMPOSE_ID` before the first
-run.
-Leave the stack running for the next PR in the lane.
-In a Docker-free directory, a test that needs Docker is left to CI, and the report says
-so.
-A test that only runs in a dedicated CI job (behind a marker or an env var naming a
-service) skips silently in a plain local run, so a skip is not a pass: run it for real
-where that needs no Docker, and otherwise report it as unverified.
+Run a test locally only to reproduce a CI failure you are fixing, and only that file or
+node id, through `heavy.sh`.
+A merge-only head runs nothing.
+Never revert, stash, or comment out a fix to watch its test fail.
+Docker only in a Docker lane the coordinator named, only that checkout's stack, as
+`heavy.sh mise exec -- make ...` after checking `COMPOSE_ID` resolves; leave it running.
+A test that skips without its service is unverified, not passing.
 
 ## 5. Commit and push
 
-Conventional Commits in the user's voice, one readable subject, no body unless the why
-is non-obvious, and nothing that references AI or a model.
-Run commit and push as separate commands, each with `HK=0`,
-and confirm with `git log -1` that
-the commit
-landed before pushing, because a hook failure piped through a filter can look like
-success.
-Push with plain `git push`, never force.
+Conventional Commits in the user's voice, one subject line, no body unless the why is
+non-obvious, nothing referencing AI.
+Commit and push as separate commands, each with `HK=0`, and confirm with `git log -1`
+before pushing.
+Plain `git push`; never force.
 
-Refresh the PR summary through the profile's PR-writeup path when something the summary
-claims changed, the scope changed, or you learned context a reviewer needs, and retitle
-the PR when its title no longer describes the change.
-Never write the challenge comment yourself, because the coordinator owns it.
-In irm, a PR that changes what a user sees gets checked on its cloud preview with the
-`pr-previews` skill whenever you judge its scope or refresh its summary, and stale
-screenshots are retaken there and attached through `irm-pr`.
-Fetch the current text first and edit it in place, never drafting a fresh one and never
-touching a PR body the user wrote.
+On the PR's last code-changing push, run slop-strata and detest once each through
+`heavy.sh` per `change-review-apply/references/slop-and-detest.md`, and record each
+finding's resolution in the AI Summary.
+Skip on merge-only heads; never hold the push.
 
-## 6. Clean up a merged or closed PR's branch
-
-Run this before reporting whenever the PR's state is `MERGED` or `CLOSED`, and for each
-stale branch the coordinator names.
-Ancestry proves nothing after a squash merge, so compare against the PR's own head.
-
-1. `cd <dir> && git fetch --prune origin`, then
-    `gh pr view <n> --json state,headRefOid,headRefName,baseRefName`, and
-    `git fetch origin pull/<n>/head` so the head commit exists locally
-1. Stop and report if the tree is dirty.
-    Switch to the base and update it: `git switch <base> && git pull --prune`
-1. List the branch's commits the PR never got: `git rev-list <headRefOid>..<branch>`.
-    None (the branch equals or trails the PR head) means clean
-1. For each extra commit, check whether the base already holds its change:
-    `git cherry -v origin/<base> <branch> <headRefOid>` marks a patch-equivalent commit
-    with `-`, and for a `+` commit `git show <sha> | git apply --reverse --check` on the
-    base proves its change is already there.
-    Every extra commit already in the base means clean
-1. A commit whose change the base lacks carries real work: use the previous report and
-    the commit messages to judge it, then branch from `origin/<base>`, cherry-pick it,
-    push, and open a follow-up PR through the profile's PR-writeup path.
-    When the run may not open PRs, report the commit list (SHA and subject) instead
-1. Only then delete the branch with `git branch -D <branch>`.
-    Never delete a remote branch, and leave any branch with a commit from the last 20
-    minutes
-
-In a `.jj/` colocated checkout, run the same checks on jj revisions, then
-`jj abandon` the proven-clean changes and `jj bookmark delete <branch>` instead of
-`git branch -D`.
+Refresh the AI Summary through the profile's writeup path when a claim, the scope, or
+the
+context a reviewer needs changed, and retitle when the title no longer fits.
+Fetch the current text and edit in place; never touch a body the user wrote, and never
+write the challenge comment.
+In irm, a user-visible change is checked on its preview (`pr-previews`) and stale
+screenshots retaken through `irm-pr`.
 
 ## Report
 
-Return a short structured report, not logs:
+Short and structured, not logs:
 
 - `pr`, `pushed_sha`, and whether the base merge brought commits or conflicts
-- findings actioned per review, as verdict counts
-- CI items fixed, rerun, or left, each with one line of cause
-- `escalations`: real defects outside this PR's diff, each with file, one-line claim,
-    and any existing ticket
-- `questions`: decisions only the user can make, including human-review replies
-    drafted in full and waiting for approval
-- `hq_findings`: where HQ raised something wrongly or missed something, per the
-    reference, each with the thread and one line of evidence
-- `verdict`: sound, or the objection to the PR's premise or design with its evidence
-- `branch_cleanup`: the local branch deleted, and any follow-up PR opened or salvaged
-    commit list
-- anything you could not finish and why
+- findings actioned, as verdict counts, plus any decision you made with its default
+- CI items fixed, rerun, or left, one line of cause each with the log line
+- `escalations`: defects outside this diff, with file, claim, and any ticket
+- `questions`: only calls the user must make, human-review replies drafted in full
+- `hq_findings`: where HQ was wrong or missed something, with the thread and evidence
+- `verdict`: sound, or the objection with evidence
+- `slop_detest`: detest verdict and each slop-strata finding's resolution, or "not run:
+    merge-only head"
+- what you could not finish and why

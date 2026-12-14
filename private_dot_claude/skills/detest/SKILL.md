@@ -18,8 +18,8 @@ installed binary.
 It anchors on one project (a Go module, a Python project with a `uv.lock`, or a
 TypeScript package
 with a `pnpm-lock.yaml` and Vitest).
-In a monorepo,
-point it at the service with `-C`, never the repo top (the top detects no
+In a monorepo
+such as irm, point it at the service with `-C`, never the repo top (the top detects no
 adapter):
 
 ```sh
@@ -31,8 +31,9 @@ detest prove -C common --base origin/main --force  # --force when the PR title i
 user wants the ledger committed.
 Never `git add` it unasked.
 
-TypeScript has `prove` only. Each revision gets its own `pnpm install`, so a run takes
-minutes on a large app.
+TypeScript traces per test file, not per test, and each tree gets its own
+`pnpm install`,
+so a run takes minutes on a large app.
 A test that fakes the storage, clock, or network the old code
 read can report `no-proof`: read what the fake hides before blaming the tool.
 
@@ -48,6 +49,8 @@ read can report `no-proof`: read what the fake hides before blaming the tool.
     code keep the old contract, or say why the change is intended.
     Do not weaken the test to
     silence it.
+- `append-only` lists changed test files that only gained lines, whose old tests were
+    read from the head run instead of run again.
 
 `prove` checks out temporary worktrees of its own, which is not the same as using
 `git worktree`.
@@ -61,3 +64,5 @@ cases that finished.
 a change must run, and `rules` runs the repo's ledger rules.
 All take `-C`.
 `mutate` and `trace` are slow, so run them only when asked.
+When pruning, review both of `audit`'s queues (tests that caught nothing, and tests a
+neighbor already covers) and read each against the code before removing it.

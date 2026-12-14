@@ -38,14 +38,15 @@ Agree only with what you verified, and when a finding is valid, fix the whole cl
 
 ## Reply shapes
 
-One sentence after `[AI Bot]: `, with the reason in it.
+One sentence after the `_Bot investigation, validate before acting._` first line, with
+the reason in it.
 Cite the line, caller, or doc, and skip "I disagree".
 
-- Declined, vague: `[AI Bot]: This is unnecessary.`
+- Declined, vague: `_Bot investigation, validate before acting._ This is unnecessary.`
 - Declined, specific:
-    `[AI Bot]: The only caller, \`load_org\`, passes a validated \`org_id\`, so \`None\` cannot reach here.\`
+    `_Bot investigation, validate before acting._ The only caller, \`load_org\`, passes a validated \`org_id\`, so \`None\` cannot reach here.\`
 - Valid, class fixed:
-    `[AI Bot]: Moved the org check into \`require_scope\`, so all four routes get it.\`
+    `_Bot investigation, validate before acting._ Moved the org check into \`require_scope\`, so all four routes get it.\`
 
 A finding that merely lacks evidence still gets the reason.
 Never answer a thread twice for the same head, because HQ starts a full round

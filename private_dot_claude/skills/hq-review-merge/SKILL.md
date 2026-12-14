@@ -15,10 +15,13 @@ merged without Kyle's explicit OK in the session.
 ## Get an HQ round
 
 Every PR gets at least one HQ review of its current diff before it can merge.
-Add the `hq-bot-review` label to request one.
-A PR with no HQ review 30 minutes after its last push is an HQ bug: re-request once,
-then record it under `hq_findings` instead of waiting.
-When HQ is down and no review will come (no reply to the re-request, its service or
+A push to a ready (non-draft) PR starts one: mark a draft ready, push, then wait.
+Never add or re-apply the `hq-bot-review` label to get a round, because the label forces
+a deep review, which costs far more than the push-triggered round (Kyle, 2026-12-14).
+A PR with no HQ review 30 minutes after its last push is an HQ bug: record it under
+`hq_findings` and report it instead of relabeling.
+When HQ is down and no review will come (no round 30 minutes after the push, its service
+or
 alarms show it broken), say so in the report and apply the profile without the round.
 
 A push that only merges the base gets an HQ comment that its earlier review still
@@ -28,6 +31,9 @@ That earlier review counts when `compare/<base>...<reviewed sha>` and
 Do not re-merge the base only because it moved: re-merge on a conflict, or when either
 side adds a migration (two Alembic files off one parent do not conflict in git but
 break Deploy).
+On a `hq-bot-merge` PR, HQ does the re-merge (below).
+In hq, a merge-only push keeps its approval (`dismiss_stale_reviews_on_push` and
+`require_extra_approval_for_unattributed_changes` are both off).
 
 An approval can still carry open threads.
 Before landing a PR under three HQ rounds, run `ai-cr-review.py status --pr <n>` and
@@ -48,6 +54,45 @@ Never push while an HQ fix round is in flight, because HQ's push is then rejecte
 (hq#2754): wait for its round reply before taking the PR back.
 Before the first local push to a PR HQ opened, remove `hq-bot-maintained` so HQ's next
 round does not race that push.
+
+## Hand conflicts and the merge to HQ
+
+The `hq-bot-merge` label hands HQ the rest of the merge.
+HQ merges the base when the PR
+conflicts, waits for green, and enqueues the PR.
+Apply the label once a `light` PR is
+approved with no open threads, and stop syncing it yourself.
+Don't apply it to irm
+without Kyle's OK.
+
+- HQ settles a conflict with the repo's `mise run conflict:resolve` task when the
+    default branch's root `mise.toml` declares one (hq#5078).
+    In hq it re-locks
+    `uv.lock` and `web/pnpm-lock.yaml`, and regenerates generated files.
+    irm has no task yet (one would run
+    `alembic_rebase.py --base-ref MERGE_HEAD`).
+    When the command clears every conflicted path, the round is
+    mechanical: no model session runs and earlier approvals stand.
+    Any marker left over
+    falls back to a session
+- To give HQ a conflict it can settle, add a case to the repo's `conflict:resolve`
+    task.
+    Don't resolve that conflict class by hand in each PR
+- Leave a PR that waits behind others DIRTY.
+    Resolving one at the back of the line costs
+    a CI run that the next merge wastes.
+    HQ's merge planner (hq#5081) resolves and
+    enqueues only the next group of PRs whose files don't overlap.
+    Until it ships, order
+    by hand the same way: stack bottoms first, PRs with no shared files together, and
+    PRs sharing a hot file (nav, `kit.css`, lockfiles, migrations) one group apart
+- Before landing a fleet of PRs that will conflict, remove the shared file.
+    For example,
+    hq#5077 stopped committing the OpenAPI client and split routers per area
+- After any enqueue, confirm the PR joined with GraphQL
+    `pullRequest { isInMergeQueue }`.
+    `merge-async` can say "enqueued" without the PR
+    joining, a DIRTY PR never joins, and `gh pr view` has no such field
 
 ## Profiles
 

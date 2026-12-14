@@ -43,6 +43,9 @@ A blocking question with nothing delivered is the failure mode to avoid.
 1. Verify. Tests exist and pass, lint and type checks are clean.
     Check for a project-level run or test skill first, then fall back to the project's own
     commands (`mise run ...`, `hk check`, `uv run pytest`), never invented ones.
+    Before a checkpoint that opens or updates a PR, run slop-strata and detest once each
+    per `change-review-apply/references/slop-and-detest.md`; record each finding's
+    resolution in the AI Summary, and never block on them.
 1. Exploratory testing where the thing can actually be run — launch the CLI, the TUI, the
     server, the site.
     A passing unit test is not evidence the feature works.
