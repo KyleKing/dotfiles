@@ -1,5 +1,4 @@
 tap "jhlee0409/tap", trusted: true
-tap "keidarcy/tap", trusted: true
 tap "kyleking/tap", trusted: true
 tap "mcclowes/saggar", trusted: true
 tap "visigrid/tap"
@@ -31,6 +30,8 @@ brew "difftastic"
 brew "dive"
 # Language server for Dockerfiles, Compose files, and Bake files
 brew "docker-language-server"
+# TUI for managing AWS ECS, inspired by k9s
+brew "e1s"
 # Modern, maintained replacement for ls
 brew "eza"
 # Simple, fast and user-friendly alternative to find
@@ -153,8 +154,6 @@ brew "zlib"
 brew "zoxide"
 # Omnilogue WebUI server
 brew "jhlee0409/tap/cchv-server", trusted: true
-# e1s is a terminal application to simply browsing and manage AWS ECS resources, with a focus on Fargate. Inspired by k9s.
-brew "keidarcy/tap/e1s"
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # Command-line interface for 1Password
@@ -171,6 +170,8 @@ cask "brave-browser"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code@latest"
+# Anthropic's AI agent desktop app
+cask "claude-duet"
 # Customise menu item keyboard shortcuts
 cask "customshortcuts"
 # Disk space visualiser
