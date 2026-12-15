@@ -116,8 +116,12 @@ Workers never merge; the coordinating session does.
     Ask first only for a real security or data-loss finding, or a scope call
     that is Kyle's
 - After round 3 with approval still missing, admin-merge and report why
-- HQ never approves a PR it opened (author `app/coverbase-hq-bot`), so admin-merge those
-    after a round with no blocking finding
+- HQ never approves a PR it opened (author `app/coverbase-hq-bot`), so Kyle's review
+    stands
+    in: question the premise and the implementation, run the change yourself, post findings
+    with `change-review` (or fix locally with `change-review-apply` and push), iterate until
+    HQ and you have nothing open, then `gh pr review N --approve` as Kyle and queue it.
+    No other approver is needed
 - Open blocking findings at merge become fix-forward items on a follow-up PR
 - Never propose a merge gate, a required override reason, or a ruleset change in
     response to a block.

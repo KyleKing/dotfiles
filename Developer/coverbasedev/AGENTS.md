@@ -1,9 +1,4 @@
-## Coverbase repos
-
-Claude Code loads this file in every checkout under `~/Developer/coverbasedev`, on top
-of
-`~/.claude/CLAUDE.md`.
-Rules that only hold at work live here, so personal projects never see them.
+## Coverbase
 
 - A repo's own skills and tools win over my personal ones of the same kind (`irm-pr`
     over `ai-gh-pr`, irm's `code-review` over `change-review` for what to look for, irm's
