@@ -60,6 +60,64 @@
     }
   },
   "fileCheckpointingEnabled": false,
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "command -v tk >/dev/null 2>&1 && tk hook post-tool || true",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "command": "command -v tk >/dev/null 2>&1 && tk hook session-end || true",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "command -v tk >/dev/null 2>&1 && tk hook session-start || true",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "command -v tk >/dev/null 2>&1 && tk hook stop || true",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "command -v tk >/dev/null 2>&1 && tk hook user-prompt || true",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
   "inputNeededNotifEnabled": true,
   "model": "sonnet",
   "modelSettings": {

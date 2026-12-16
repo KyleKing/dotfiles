@@ -250,6 +250,8 @@ cask "kyleking/tap/sys-guardian", trusted: true
 cask "tableplus"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
+# Plan, estimate, and track AI coding-agent work across sessions and worktrees
+cask "kyleking/tap/taime-keeper", trusted: true
 # OpenVPN client with AppleScript support
 cask "viscosity"
 # Fast, native spreadsheet with GPU-accelerated rendering
