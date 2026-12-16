@@ -113,6 +113,8 @@ projects:
     url: git@github.com:KyleKing/tail-jsonl.git
     tags:
       - calcipy-template
+  taime-keeper:
+    url: git@github.com:KyleKing/taime-keeper.git
   tlr:
     url: git@github.com:KyleKing/tlr.git
   types-for-jinja:
