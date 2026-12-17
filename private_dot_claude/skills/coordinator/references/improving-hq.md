@@ -33,6 +33,22 @@ to HQ than as one corrected PR.
 - Critique each offload when it lands: cause proven with evidence, simplest fix, review
     answered, time and cost, what it skipped
 
+## Grade the tickets HQ files
+
+HQ files Linear tickets from post-deploy QA, alarm triage, and security sweeps.
+Each one gets a local investigation that does not start from HQ's conclusion, then a
+grade against what the investigation found:
+
+- Real or false positive, and if false, which signal fooled it (a flaky locator, a test
+    identity missing a grant, a check that fires on zero counts)
+- Precise: names the failing check, URL, trace, and first bad deploy, and links them
+- Readable: a person who never saw the run knows what broke and what to do in one read
+- Owned: routed to the person whose change or area it is, with the reason
+
+Record the grade in the day's review-quality note, and send each repeated miss to the hq
+code that files the ticket (filing threshold, dedupe, template, owner rules) as one fix
+per class.
+
 ## Review HQ's PRs adversarially
 
 An approval, green CI, or plausible summary settles nothing.
