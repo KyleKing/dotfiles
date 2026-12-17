@@ -1,5 +1,20 @@
 # Hourly watch-list sweep
 
+## Channels
+
+| Signal             | Channel                                                   |
+| ------------------ | --------------------------------------------------------- |
+| prod high urgency  | #sys-alarms-high-urgency `C084R11B9U4`                    |
+| prod low urgency   | #sys-alarms-low-urgency `C0B3CE2QMHB`                     |
+| stage high urgency | #nonprod-sys-alarms-high-urgency `C0AHZG49A4D`            |
+| stage low urgency  | #nonprod-sys-alarms-low-urgency `C0BKNP0344E`             |
+| HQ                 | #sys-hq-alerts `C0BNW1B8SSW`, #sys-hq-flags `C0CA104JLSD` |
+| stage Pulumi       | #nonprod-sys-pulumi-activity `C0AJ623VB1V`                |
+| HQ Bot DMs         | `D0BGX5LQJRE`                                             |
+| @oncall tag        | search `<!subteam^S0ADY1YSXPU>` across Slack              |
+
+## Hourly brief
+
 The coordinator pastes the brief below into one fresh Sonnet agent each hour, with the
 time of the last sweep filled in.
 `[[name]]` is a memory in
@@ -13,7 +28,8 @@ Sweep Kyle's watch list for everything new since <last sweep time>. Do not merge
 approve, push, or dispatch agents. Report only items that need an action, each with a
 link to the exact message, comment, or run, and the action you propose.
 
-1. Alert channels: #sys-hq-alerts, #sys-alarms-high-urgency, #sys-alarms-low-urgency.
+1. Alert channels: every channel in the table above, prod and stage, high and low
+   urgency, plus Slack messages tagging @oncall.
    This catches anything the 10-minute check missed. Reply in-thread to each new
    top-level message, HQ Bot notices included ("HQ has stopped on hq#N", "waiting for a
    person"), opening with
@@ -38,7 +54,12 @@ link to the exact message, comment, or run, and the action you propose.
 7. Merge-queue drops: for PRs Kyle or the bots queued, one `gh api graphql` query reading
    `isInMergeQueue`, `autoMergeRequest`, and the last timeline event; report any PR that
    left the queue without merging and why.
-8. `tk questions` (run from ~/Developer/coverbasedev): note any whose answer you found.
+8. Linear inbox (`get_notifications` unreadOnly): for each HQ Bot notice (awaiting
+   input, finished, draft PR opened, post-deploy QA ticket), say what it needs and
+   propose the answer or action. Mark a notice read only once it is acted on or reported.
+9. Stage post-deploy: `mcp__hq__smoke_findings` days=1 for warnings and error shapes
+   on the newest stage deploy, and which ones repeat across deploys.
+10. `tk questions` (run from ~/Developer/coverbasedev): note any whose answer you found.
 
 Use `gh pr list/view --json` and GraphQL over per-PR REST calls. Keep the report under
 30 lines, grouped by the numbers above, and skip sections with nothing new.

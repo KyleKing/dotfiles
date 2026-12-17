@@ -39,8 +39,11 @@ never a worktree, and leave a dirty tree alone because it is somebody's parked w
 `~/.config/my_config/ai-pr-stack.py <pr>` prints the stack bottom first.
 `second-look get` every level and read them bottom up, since an upper diff excludes the
 lower ones.
-Stage each finding on the PR that introduces the code, once, and note the dependency in
-the upper review.
+Stage each finding on the PR that introduces the code, once.
+A cause that spans the stack
+gets one comment on the lowest PR and none above it, unless the upper PR widens who can
+reach it.
+Then one short comment names the new reach and points at the lower one.
 
 ## Before writing anything
 
@@ -101,8 +104,11 @@ When only the author can settle it, ask, with your proposed answer.
 The author should learn first whether the approach holds, then what must change before
 merge, then what is optional.
 
-- The body opens with the one or two judgments that decide the outcome (premise, design,
-    scope, rollout risk), and leaves line-level detail inline
+- The body is posted only to push back on the premise or to state a condition on an
+    approval.
+    When the approach holds, leave `body` empty and put what you challenged in
+    the `note`, which stays local.
+    The median posted body across 44 reviews is 8 words
 - A recurring problem is one comment that names the pattern and where else it occurs
 - Few comments that change what merges beat full coverage, so drop nits that would bury
     them
@@ -139,6 +145,60 @@ all-confirmed tally means re-arguing the weakest one.
 Worth keeping even though they get dropped by default: a preserved bad behavior the
 ticket asked to fix (say it predates the PR), a constraint met only by a library
 default, and a question the code cannot settle (propose the experiment).
+
+## Review a gate by its siblings
+
+A new permission, scope, or entry check protects only the path it sits on.
+List every sibling
+path that reaches the same tools or data (other playbooks, channels, routes, workers)
+and read
+each tool the gate does not cover for its own check.
+Stage the finding on the PR that adds the
+gate, and name the experiment that would prove it.
+
+## Improve HQ while reviewing by hand
+
+Read HQ's threads on the PR before your own pass (`second-look show <pr> --threads`) and
+say in
+the review `note` whether it reviewed the current head.
+After the pass, list what you found that
+HQ did not and any HQ finding you refuted, each with the diff line and what would have
+caught
+it (a repo rule, a skill gap, a file it never read).
+When the list has two or more items, offer
+the user a Linear ticket on HQ, and fold recurring ones into the repo's `code-review`
+skill.
+
+## Before staging
+
+Cut or fix each draft that fails one of these.
+Each showed up in the user's edits and
+skips on the PR 21891 and 21897 reviews, and the first three also in 33 skipped agent
+drafts across 44 posted reviews:
+
+- Duplicates of the same cause on another PR or in another comment on this one
+- A question the code can answer. Read the sibling (Ask, the other route, the caller) and
+    state the result, or drop it
+- A reply on a bot thread that only confirms the bot.
+    It is a `skip` before it is staged
+- A menu of designs. Give one ask and the cost of the other path in a clause
+- A test-gap nit for a branch you have not shown is reachable
+- Length over about 45 words. Posted comments have a median of 39 words and one
+    observation each, with "I think" on the claim
+
+A confirmed-by-running finding was still skipped when it only agreed with an open
+thread,
+so run results earn a place by changing what merges, not by being run.
+
+## Escape audit
+
+When asked how past reviews fared, or after a reviewed PR merges, run
+`python3 -I ~/.claude/skills/change-review/escapes.py [PR ...]` in a checkout.
+It lists
+later `fix` and `revert` commits that share two or more source files with a reviewed PR.
+Each hit is a lead: read the fix and say whether the review, or HQ, could have caught
+it.
+Record misses in the review `note` and on the HQ ticket.
 
 ## Judge the tests
 

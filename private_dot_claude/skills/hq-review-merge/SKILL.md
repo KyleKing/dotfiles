@@ -1,6 +1,6 @@
 ---
 name: hq-review-merge
-description: Take a PR through HQ review (Coverbase's review and codegen bot, the coverbase-hq-bot app, formerly Watch Doggo) to a merge under a named policy profile, "involved" (never merge, ask Kyle) or "light" (merge on green after one HQ round). Use when asked to get a PR reviewed by HQ, to hand fixes to HQ, or to merge a PR in irm, hq, account-manager, or heyavocado; pr-pass and change-review-apply defer here for HQ interaction and merge policy.
+description: Take a PR through HQ review (Coverbase's review and codegen bot, the coverbase-hq-bot app, formerly Watch Doggo) to a merge under a named policy profile, "involved" (never merge, ask Kyle) or "light" (merge on green after one HQ round). Use when asked to get a PR reviewed by HQ, to hand fixes to HQ, or to merge a PR in irm, hq, account-manager, or heyavocado; change-review-apply defers here for HQ interaction and merge policy, and a set or stack of PRs worked to green in repeated passes follows `references/pass.md`.
 argument-hint: <pr> [involved|light], e.g. '2821 light'
 ---
 
@@ -151,6 +151,14 @@ Workers never merge; the coordinating session does.
     green; the next work item is the pipeline, and merges resume one at a time.
     When a breakage gets no auto-fix PR, the work item is the auto-fix loop (trigger,
     dispatch, auto-merge, deploy), not the symptom
+
+## Pass runs
+
+To work a set or stack of PRs to green in repeated passes (merge ready ones, merge the
+latest base, action reviews, fix CI, cascade up the stack), follow
+[references/pass.md](references/pass.md).
+Workers follow [references/worker.md](references/worker.md), and `scripts/` holds
+`status.py`, `sync.sh`, and the other pass tools.
 
 ## Report
 

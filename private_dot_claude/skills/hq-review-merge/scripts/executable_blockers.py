@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepend, replace, or clear the pr-pass blockers block at the top of a PR description.
+"""Prepend, replace, or clear the pass-run blockers block at the top of a PR description.
 
 Everything outside the markers is left byte-for-byte, so a human-written body survives.
 Run from inside a checkout of the PR's repo.

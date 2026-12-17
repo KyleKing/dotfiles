@@ -1,19 +1,10 @@
----
-name: orchestrate
-description: Work a multi-phase plan to completion with subagents, checkpoint commits, and questions back to the user. Invoke explicitly with a plan document.
-argument-hint: '[@plan-file or phase description]'
-disable-model-invocation: true
----
+# Multi-phase plans
 
-# Orchestrate
+Target: a plan file (`ROADMAP.md`, `docs/**/plans/*.md`) or a phase name.
+With neither, find the plan before doing anything else.
 
-Target: `$ARGUMENTS` — a plan file (`ROADMAP.md`, `docs/**/plans/*.md`), a phase name,
-or nothing, in which case find the plan before doing anything else.
-
-This is the standing contract for a long run.
-It replaces the composite instruction the user would otherwise retype: coordinate
-subagents, work through each phase in order, commit at checkpoints, and ask rather than
-guess.
+The standing contract for working a plan phase by phase: coordinate subagents, commit at
+checkpoints, and ask rather than guess.
 
 ## Before starting: confirm scope
 
@@ -49,7 +40,8 @@ A blocking question with nothing delivered is the failure mode to avoid.
 1. Exploratory testing where the thing can actually be run — launch the CLI, the TUI, the
     server, the site.
     A passing unit test is not evidence the feature works.
-1. Commit at the checkpoint. Invoking this skill grants the commit exception in CLAUDE.md,
+1. Commit at the checkpoint. Running a plan this way grants the commit exception in
+    CLAUDE.md,
     so committing is the default; skip only if the scope question said not to.
     Conventional Commits, one readable subject line, no body unless the why is genuinely
     non-obvious.

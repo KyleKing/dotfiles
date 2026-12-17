@@ -38,39 +38,69 @@ Map every PR and worker to a milestone with `tk link` and `-parent`.
 
 Every question-tool answer becomes a `tk comment` or a new item before the next dispatch
 [[question-answers-are-asks]].
-Use the question tool only when attended ([[ask-via-question-tool]]).
-Unattended, queue it with `tk ask`, take the safest path that needs no new access, and
-keep dispatching [[no-question-tool-unattended]].
+When to ask and how: "Attended or unattended" below ([[ask-via-question-tool]],
+[[no-question-tool-unattended]]).
 
-## Check alerts every 10 minutes, sweep the rest hourly
+## Attended or unattended
 
-Alerts run on their own clock. Schedule a recurring check at an off-minute every 10
-minutes (`4,14,24,...`), because a session-only cron fires late, up to half its period,
-and only when the session is idle.
-Do the check yourself with cheap calls:
+Kyle is attended when he has written in the session within the last two hours or says
+so.
+Attended, ask with the question tool: batch open decisions (two to four per call), walk
+manual steps one screen at a time, and put each answer on tk at once.
+Unattended, never call it: queue with `tk ask` and log in
+`ai-output/TRIAGE-QUESTIONS.md`.
+Rewrite the cron prompts when the mode flips, because a prompt that says "Kyle is AFK"
+keeps the session silent while he is present.
 
-1. Read the three alert channels in detailed format.
-    Every top-level message without a
-    reply from Kyle's account gets a threaded reply at its exact `Message TS`.
-    That covers
-    ALARMs, ECS stops, and HQ Bot notices ("HQ has stopped on hq#N", "waiting for a
-    person").
-    For an HQ notice, act first (fix label, review, answer), then reply with
-    what you did.
-    Acting without replying still counts as missed.
-    Send one triage agent
-    for any alarm that needs real investigation
-1. Read HQ Bot DMs and `list_questions`, and answer what the evidence settles
-1. Run `land.sh` on Kyle's approved PRs, and send `change-review-apply` to any PR with
-    open threads
-1. Check irm prod and hq deploy health
+## Signals: every 10 minutes, hourly, and every 6 hours
+
+Schedule each at an off-minute, because a session-only cron fires late, up to half its
+period, and only when the session is idle.
+Channel ids and per-signal detail: [references/watch-list.md](references/watch-list.md).
+
+Every 10 minutes, with cheap calls done yourself:
+
+1. Alarm channels for prod, stage, and HQ, high and low urgency.
+    Every top-level message without a reply from Kyle's account gets a threaded reply at
+    its exact `Message TS`, HQ Bot notices included ("HQ has stopped on hq#N", "waiting
+    for a person").
+    For an HQ notice, act first (fix label, review, answer), then reply with what you did.
+    Send one triage agent for any alarm that needs real investigation
+1. Slack messages tagging @oncall since the last check: investigate, dispatch a fix into a
+    free lane, and reply in-thread
+1. HQ stops: Bot DMs, `list_questions`, and `list_runs` waiting on input.
+    Answer what the evidence settles and bring the rest to Kyle
+1. Linear inbox (`get_notifications` unreadOnly): act on each HQ notice (review its PR,
+    answer its question, critique its finding), mark it read, and bring Kyle the ones
+    only he can settle
+1. Stage post-deploy warnings as well as failures: `smoke_findings` for new AI-judge
+    warnings and server error shapes on the newest stage deploy.
+    A warning that repeats across deploys is a defect to fix before it reaches prod
+1. `land.sh` on approved PRs, `change-review-apply` on PRs with open threads, and irm prod
+    plus hq deploy health
 
 No alert may sit unanswered for longer than 15 minutes.
 
-Each hour, spawn one fresh Sonnet agent with the brief in
-[references/watch-list.md](references/watch-list.md), then read its report into tk.
-Never reuse the previous sweep agent [[compact-subagents]].
-Never tell a sweep agent to skip a class of alert message.
+Each hour, spawn one fresh Sonnet agent with the brief in the watch list, then read its
+report into tk.
+Never reuse the previous sweep agent [[compact-subagents]], and never tell it to skip a
+class of alert message.
+
+Every 6 hours, spawn one fresh Sonnet agent to audit HQ's reviews from the window: real
+versus wrong findings, misses that a person, CI, or a later commit caught, cost and
+latency, and presentation.
+It appends to the day's review-quality note and opens one hq fix PR per repeated
+pattern.
+
+## Plan the week across every lane
+
+Each week takes its goals from Pulse (the weekly Linear project update).
+Spend about 70% of lane time on those goals and about 30% on maintenance (CVEs, alarm
+causes, HQ fixes, flaky tests, tool gaps), and check the split on tk at each hourly
+sweep.
+Every lane in `~/Developer/coverbasedev` that is not reserved holds a live worker or a
+reviewed PR waiting to merge.
+An idle lane with ready tk items is a coordinator bug.
 
 ## Dispatch and merge
 
@@ -87,7 +117,10 @@ Never tell a sweep agent to skip a class of alert message.
 - A lane changes hands only by handoff to a fresh agent with a short brief
 - Work with no input from another item starts now in its own lane.
     A stacked PR is built while its parent is in review
-- The coordinator merges per `hq-review-merge`; PR landing mechanics are `pr-pass`.
+- irm PRs queue in parallel: the merge queue tests each against main, so queue every
+    approved, green PR with no open threads at once (Kyle, 2026-12-17)
+- The coordinator merges per `hq-review-merge`, and its `references/pass.md` covers
+    working a set of PRs to green in passes.
     After two consecutive failed deploys of a repo, stop merging there and make the
     pipeline the top item
 
@@ -100,6 +133,14 @@ DB logins are one class (HQ's access), so one fix closes both.
 Detail, offload critique, and review-quality notes:
 [references/improving-hq.md](references/improving-hq.md).
 
+## Use and fix Kyle's tools
+
+Reach for `tk`, `gh-lazydispatch`, `tail-cw`, `second-look`, and the other tools in
+`~/Developer/kyleking/` before raw `gh` or `aws`.
+When one is wrong or missing a case, fix it in its own checkout, run its check ladder,
+and
+say when an installed binary was replaced with a local build.
+
 ## Housekeeping
 
 - Run the `triage-ai-output` skill in `~/Developer/coverbasedev/ai-output` at least daily,
@@ -109,6 +150,11 @@ Detail, offload critique, and review-quality notes:
     new file per topic
 - Check machine load before each dispatch and watch the shared GitHub budget:
     [references/load.md](references/load.md)
+
+## Phased plans
+
+Working a plan document phase by phase, with checkpoint commits and mid-run questions:
+[references/phased-plans.md](references/phased-plans.md).
 
 ## Reporting
 

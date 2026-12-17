@@ -16,7 +16,7 @@ Cover:
 - triage root-cause accuracy and stored memory
 - codegen speed and correctness, and how plainly it reports a failed step
 - ops errors, throughput caps, and AWS quotas
-- moving PR fix-ups to the cloud (the fix label in `hq-review-merge`, or HQ's UI and MCP)
+- moving PR fix-ups to the cloud (the fix label in `SKILL.md`, or HQ's UI and MCP)
     instead of local lanes
 
 Fold in each worker's `hq_findings`

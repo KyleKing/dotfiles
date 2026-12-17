@@ -14,7 +14,7 @@ The coordinator's prompt gives the PR's status entry, the directory, the repo pr
 - Never create a worktree, scratch database, or ad-hoc container, never `git stash`, and
     never spawn a sub-agent
 - Every `git commit`, `git merge --continue`, and `git push` runs with `HK=0` on that one
-    command (never exported, never outside a pr-pass run), because hook typecheckers in
+    command (never exported, never outside a pass run), because hook typecheckers in
     parallel checkouts exhaust memory.
     Run the formatter on files you touched when cheap.
     Never `--no-verify`
@@ -33,7 +33,8 @@ The coordinator's prompt gives the PR's status entry, the directory, the repo pr
 ## 1. Sync with the base
 
 If the PR already merged, or the branch holds commits its squash-merged PR never got,
-move that work to a fresh branch from the base (Cleanup in `SKILL.md`) and report it.
+move that work to a fresh branch from the base (Between passes and cleanup in `pass.md`)
+and report it.
 
 Run `<skill-dir>/scripts/sync.sh <pr>`: it checks the tree, switches and fast-forwards
 the branch, and merges the PR's base as GitHub reports it.
@@ -72,7 +73,7 @@ targeted tests in section 4; and you don't wait for the next review.
     the stack), send all replies for a push in one `apply`, and never answer a thread
     twice for the same head
 - Hand fixes to HQ (`hq-bot-fix`) by default; fix locally only in the cases
-    `hq-review-merge` lists, and when HQ takes it, push nothing
+    "Fix in the cloud or locally" in `SKILL.md` lists, and when HQ takes it, push nothing
 - A manual step the PR asks a human to take (prod DB write, deploy, console setting) is
     never yours; leave its checkbox unticked
 - In a stack, "unused" means unused by every PR above too

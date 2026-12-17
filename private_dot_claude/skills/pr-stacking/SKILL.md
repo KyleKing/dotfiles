@@ -9,7 +9,8 @@ Draft a stacking plan, get explicit approval, then scaffold the approved branche
 draft PRs.
 Never skip straight to execution, because a plan is cheap to fix and branches and PRs
 are expensive to unwind.
-Working open PRs to green in repeated passes is `pr-pass`, which uses the sync rules
+Working open PRs to green in repeated passes is `hq-review-merge`'s pass run, which uses
+the sync rules
 below.
 
 ## Identifying an existing stack
@@ -103,7 +104,8 @@ conflict signal involving it (GitHub's `mergeable` or `mergeStateStatus` on a PR
 on `main`, or a local test-merge).
 A fetch from earlier in the session misses commits that landed since, so a test-merge on
 the stale tip looks clean while the real `main` conflicts.
-pr-pass's `sync.sh` merges `origin/<base>` straight from a fresh fetch and needs no
+`hq-review-merge`'s `sync.sh` merges `origin/<base>` straight from a fresh fetch and
+needs no
 extra
 step.
 
