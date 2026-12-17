@@ -24,8 +24,13 @@ goes out only after they say yes — Step 6 has the mechanics.
 ## Step 1 — Fetch every pending review, then action each one
 
 ```sh
-~/.config/my_config/ai-cr-review.py fetch > cr-review.json     # add --pr N for another PR
+~/.config/my_config/ai-cr-review.py fetch --pr N > cr-review-<repo>-<N>.json
 ```
+
+Name the file by repo and PR, never a shared name like `cr.json`, because parallel
+agents share one scratchpad.
+Check that the output's `repo` and `pr` match the PR you are working before acting on
+its findings.
 
 `fetch` with no `--review-id` returns **every** un-acked bot review on the PR
 (CodeRabbit,
