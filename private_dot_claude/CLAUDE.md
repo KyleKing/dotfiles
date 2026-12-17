@@ -46,7 +46,7 @@
 - ONE exception is when implementing a SEQUENCE of changes where committing at checkpoints
     is advisable, otherwise defer to me staging/committing
 
-- A second exception: when a skill I invoke includes a commit step (orchestrate
+- A second exception: when a skill I invoke includes a commit step (coordinator
     checkpoints, the copier update procedure), invoking that skill is my authorization to
     commit at that step.
     The message rules below still apply

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create or update pr-pass's one challenge comment on a PR.
+"""Create or update the pass run's one challenge comment on a PR.
 
 The comment opens with a hidden marker, so every later call edits the same comment
 instead of adding another. Run from inside a checkout of the PR's repo.

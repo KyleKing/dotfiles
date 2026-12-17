@@ -1,11 +1,9 @@
----
-name: pr-pass
-description: Work a set of PRs (stacked or not) to green in repeated passes. Each pass merges what is ready, merges the latest base, actions reviews, fixes CI, pushes, and cascades up any stack, with Sonnet workers running one PR at a time per checkout. Stops after four passes or once every PR is green with nothing left to action. Invoke explicitly.
-argument-hint: <me|peeps|"query"> <yes|no drafts> [dir globs], e.g. 'peeps no irm-1-* irm-2-*'
-disable-model-invocation: true
----
+# Pass runs
 
-# PR pass
+Loaded when `hq-review-merge` is asked to work a set or stack of PRs to green in
+repeated passes (stops after four passes or once every PR is green with nothing left to
+action).
+Invoke explicitly with `<me|peeps|"query"> <yes|no drafts> [dir globs]`.
 
 Target: `$ARGUMENTS`, three positional parts.
 
@@ -23,7 +21,7 @@ The main thread coordinates and never edits code.
 Sonnet workers do per-PR work, one PR per checkout at a time, following
 `references/worker.md`.
 Review work is `change-review-apply`, stacks are `pr-stacking`, and HQ interaction and
-merge policy are `hq-review-merge`; read those instead of restating them.
+merge policy are the rest of `hq-review-merge`; read those instead of restating them.
 
 ## Authority granted by invocation
 
@@ -137,12 +135,12 @@ preview check is a second agent's job after the push.
     noise), review decision APPROVED, and no open threads or checkboxes.
     Confirm with `~/.config/my_config/ai-cr-review.py status --pr <n>` from a checkout of
     that repo, always with `--pr`
-1. Merge per `hq-review-merge`, then confirm the PR joined with GraphQL
+1. Merge per the profile in `SKILL.md`, then confirm the PR joined with GraphQL
     `isInMergeQueue`.
     Stacks merge bottom-up
 1. After merges land, give every PR that went DIRTY a sync worker in the same pass,
     because the queue drops a conflicting PR without saying so.
-    Leave a PR at the back of the line DIRTY when `hq-review-merge`'s ordering says so
+    Leave a PR at the back of the line DIRTY when the ordering in `SKILL.md` says so
 1. An HQ-authored PR escalated only for author identity (`own_identity`,
     `author_not_listed`) with a validated challenge gets the coordinator's
     `gh pr review --approve`, then merges.
@@ -232,7 +230,7 @@ A lane changes hands only after its owner reports; check `ListAgents` first.
     Every link points at the exact message or line holding the context (Slack:
     `/p<ts>?thread_ts=<parent>&cid=<channel>`, built from ids you read)
 - HQ owns a PR's fixes by default (`hq-bot-fix`); a local worker takes one only in the
-    cases `hq-review-merge` lists.
+    cases "Fix in the cloud or locally" in `SKILL.md` lists.
     Errands with no checkout work go to Haiku or the coordinator
 
 ## Improve HQ while running (Coverbase repos)

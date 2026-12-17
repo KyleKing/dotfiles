@@ -1,8 +1,9 @@
 # slop-strata and detest, once per PR
 
-Run each tool once per PR (once per pass in `pr-pass`), after the last commit and
+Run each tool once per PR (once per pass in an `hq-review-merge` pass run), after the
+last commit and
 before the push.
-In a `pr-pass` worker, run both through `heavy.sh`.
+In a pass-run worker, run both through `heavy.sh`.
 
 ```sh
 slop-strata change --json --experimental --base "$(git merge-base origin/<base> HEAD)" \

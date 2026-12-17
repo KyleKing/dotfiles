@@ -65,7 +65,7 @@ After the verdicts, write down in the report:
 Round limits and merge rules live in the `hq-review-merge` skill.
 
 A HQ miss or false positive is a product defect.
-Under `pr-pass`, record it in `ai-output/hq-audit/<date>/`.
+In a pass run, record it in `ai-output/hq-audit/<date>/`.
 Otherwise list it under `hq_findings` in the report, each with the PR, the thread, and
 one line of evidence, so the user can open an hq issue.
 Fix the review loop, not only this PR.

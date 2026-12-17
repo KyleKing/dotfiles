@@ -20,12 +20,6 @@ brew "bat"
 brew "chezmoi"
 # Statistics utility to count lines of code
 brew "cloc"
-# Portable Foreign Function Interface library
-brew "libffi"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
-# Official CLI for the Cloudflare API and developer platform
-brew "cloudflare-cli"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
 # Power of curl, ease of use of httpie
@@ -70,6 +64,8 @@ brew "lazygit"
 brew "lazymake"
 # Terminal Markdown previewer with a GUI-like experience
 brew "leaf-markdown-viewer"
+# Portable Foreign Function Interface library
+brew "libffi"
 # Postgres C API library
 brew "libpq"
 # LLM inference in C/C++
@@ -88,6 +84,8 @@ brew "mergiraf"
 brew "mise"
 # Interactive cheatsheet tool for the command-line
 brew "navi"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # Prompt theme engine for any shell
 brew "oh-my-posh"
 # ISO-C API and CLI for generating UUIDs
@@ -266,7 +264,7 @@ cask "zed"
 cask "zen"
 # Video communication and virtual meeting platform
 cask "zoom"
-go "github.com/kyleking/gh-lazydispatch/cmd/gh-lazydispatch"
+go "github.com/kyleking/gh-lazydispatch/v2/cmd/gh-lazydispatch"
 go "github.com/kyleking/gh-repo-dashboard/cmd/gh-repo-dashboard"
 go "cmd/go"
 go "cmd/gofmt"
