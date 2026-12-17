@@ -72,7 +72,14 @@ Every 10 minutes, with cheap calls done yourself:
     Answer what the evidence settles and bring the rest to Kyle
 1. Linear inbox (`get_notifications` unreadOnly): act on each HQ notice (review its PR,
     answer its question, critique its finding), mark it read, and bring Kyle the ones
-    only he can settle
+    only he can settle.
+    A ticket HQ filed (post-deploy QA, alarm triage, CVE) gets an independent
+    investigation in a free lane: prove or refute it from logs, traces, and code, then
+    implement the fix, close it as a duplicate or false positive with the evidence, or
+    push back on the ticket.
+    Each verdict also feeds HQ: a false positive, an imprecise or unreadable ticket, or a
+    wrong owner becomes an hq fix for the whole class
+    ([references/improving-hq.md](references/improving-hq.md))
 1. Stage post-deploy warnings as well as failures: `smoke_findings` for new AI-judge
     warnings and server error shapes on the newest stage deploy.
     A warning that repeats across deploys is a defect to fix before it reaches prod
@@ -118,7 +125,10 @@ An idle lane with ready tk items is a coordinator bug.
 - Work with no input from another item starts now in its own lane.
     A stacked PR is built while its parent is in review
 - irm PRs queue in parallel: the merge queue tests each against main, so queue every
-    approved, green PR with no open threads at once (Kyle, 2026-12-17)
+    approved, green PR with no open threads at once (Kyle, 2026-12-17).
+    Find them with one `gh search prs --owner coverbasedev --state open --review approved`
+    each pass, never from the PRs this session happens to track: irm#21880 sat approved
+    for five hours because it was off the tracked list
 - The coordinator merges per `hq-review-merge`, and its `references/pass.md` covers
     working a set of PRs to green in passes.
     After two consecutive failed deploys of a repo, stop merging there and make the
