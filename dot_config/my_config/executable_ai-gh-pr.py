@@ -35,7 +35,7 @@ call the CI gate does not already make (a security-relevant permission
 change, a step that can only be verified on another machine) -- never a step
 already covered by CI or the merge button.
 
-`create()` always opens the PR ready for review; there is no draft option.
+`create --draft` opens the PR as a draft; without it the PR opens ready for review.
 
 `create()` rejects a title that isn't Conventional Commits
 (`<type>(<scope>): <Subject>`), since many repos gate PRs on exactly this with
@@ -64,6 +64,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 MARKER = 'AI Summary:'
 STAMP_MARKER = '<!-- ai-gh-pr:commit -->'
@@ -104,11 +105,13 @@ def _require_conventional(title: str) -> None:
         )
 
 
-def create(title: str, base: str | None, extra: list[str]) -> None:
+def create(title: str, base: str | None, draft: bool, extra: list[str]) -> None:
     _require_conventional(title)
     cmd = ['gh', 'pr', 'create', '--title', title, '--body', '', '--assignee', '@me']
     if base:
         cmd += ['--base', base]
+    if draft:
+        cmd.append('--draft')
     if _repo_has_label(REVIEW_LABEL):
         cmd += ['--label', REVIEW_LABEL]
     subprocess.run([*cmd, *extra], check=True)
@@ -284,6 +287,9 @@ def main() -> None:
         help='Branch to open against. Defaults to the repository default; a stacked'
         ' PR needs the branch below it.',
     )
+    create_parser.add_argument(
+        '--draft', action='store_true', help='Open the PR as a draft.'
+    )
 
     get_parser = sub.add_parser(
         'get', help='Print the current AI Summary, or exit 1 if none exists.'
@@ -292,7 +298,9 @@ def main() -> None:
     describe_parser = sub.add_parser(
         'describe', help='Write the AI Summary into the PR description.'
     )
-    describe_parser.add_argument('body', help='Full summary -- replaces the whole AI Summary.')
+    describe_parser.add_argument(
+        'body', help='Full summary -- replaces the whole AI Summary. `@path` reads it from a file.'
+    )
 
     title_parser = sub.add_parser(
         'title', help='Retitle the PR, under the same Conventional Commits check as create.'
@@ -310,13 +318,14 @@ def main() -> None:
 
     try:
         if args.command == 'create':
-            create(args.title, args.base, extra)
+            create(args.title, args.base, args.draft, extra)
         elif args.command == 'get':
             get(args.pr)
         elif args.command == 'title':
             retitle(args.title, args.pr)
         else:
-            describe(args.body, args.pr, extra)
+            body = Path(args.body[1:]).read_text() if args.body.startswith('@') else args.body
+            describe(body, args.pr, extra)
     except subprocess.CalledProcessError as error:
         sys.exit(error.stderr or str(error))
 

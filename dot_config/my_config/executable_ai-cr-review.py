@@ -50,10 +50,12 @@ VERDICTS = ('fixed', *SKIP_VERDICTS)
 # that can clear a blocking finding, so the prefix is the only marker of authorship
 # a later reader or a later round gets.
 AI_REPLY_LABEL = '_Bot investigation, validate before acting._'
+AI_SHORT_REPLY_LABEL = '_Bot check:_'
 
 
 def is_labeled(text: str) -> bool:
-    return text.strip().split('\n', 1)[0].strip() == AI_REPLY_LABEL
+    first = text.strip().split('\n', 1)[0].strip()
+    return first == AI_REPLY_LABEL or first.startswith(AI_SHORT_REPLY_LABEL)
 WATCH_DOGGO_APPROVED = '✅ approved'
 WATCH_DOGGO_MARKER = '<!-- watchdoggo-review '
 # ai-gh-pr.py's singleton marker; the two scripts must agree on it.
@@ -262,13 +264,13 @@ def validate(actions: list[dict], findings: list[dict], *, bot: bool, approved: 
         if not reply:
             errors.append(f"{thread_id}: every finding needs a reply, whatever the verdict")
         elif not is_labeled(reply):
-            errors.append(f"{thread_id}: a reply's first line must be {AI_REPLY_LABEL!r}")
+            errors.append(f"{thread_id}: a reply's first line must be {AI_REPLY_LABEL!r} or start with {AI_SHORT_REPLY_LABEL!r}")
     # A thread already resolved was actioned on an earlier pass; only an open one still owes a verdict.
     open_ids = {thread_id for thread_id, f in by_id.items() if not f['is_resolved']}
     missing = sorted(open_ids - {a.get('thread_id') for a in actions})
     errors += [f"{thread_id}: no verdict given" for thread_id in missing]
     if body_reply is not None and not is_labeled(body_reply):
-        errors.append(f"body_reply's first line must be {AI_REPLY_LABEL!r}")
+        errors.append(f"body_reply's first line must be {AI_REPLY_LABEL!r} or start with {AI_SHORT_REPLY_LABEL!r}")
     if not bot and not approved and (body_reply or any((a.get('reply') or '').strip() for a in actions)):
         errors.append(
             'replying to a person needs their go-ahead: ask, then set '

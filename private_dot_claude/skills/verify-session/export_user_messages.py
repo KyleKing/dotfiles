@@ -31,7 +31,7 @@ def find_transcript(target: str | None) -> Path:
 def text_of(content) -> str:
     if isinstance(content, str):
         return content
-    return '\n'.join(b.get('text', '') for b in content if b.get('type') == 'text')
+    return '\n'.join(b.get('text', '') if b.get('type') == 'text' else f"[{b.get('type', 'block')}]" for b in content)
 
 
 def is_human(entry: dict) -> bool:
@@ -65,7 +65,7 @@ def extract(path: Path) -> list[tuple[str, str, str]]:
         elif entry.get('type') == 'attachment':
             att = entry['attachment']
             if att.get('type') == 'queued_command' and att.get('origin', {}).get('kind') == 'human':
-                rows.append((att.get('timestamp', stamp), 'message (sent mid-turn)', att['prompt'].strip()))
+                rows.append((att.get('timestamp', stamp), 'message (sent mid-turn)', text_of(att['prompt']).strip()))
     return rows
 
 

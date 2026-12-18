@@ -137,7 +137,9 @@ preview check is a second agent's job after the push.
     that repo, always with `--pr`
 1. Merge per the profile in `SKILL.md`, then confirm the PR joined with GraphQL
     `isInMergeQueue`.
-    Stacks merge bottom-up
+    A stack merges as one unit: once every PR in it is ready, enqueue its top PR, never
+    bottom-up one at a time, which restacks and re-runs CI and review on each child
+    (Kyle, 2026-12-18)
 1. After merges land, give every PR that went DIRTY a sync worker in the same pass,
     because the queue drops a conflicting PR without saying so.
     Leave a PR at the back of the line DIRTY when the ordering in `SKILL.md` says so

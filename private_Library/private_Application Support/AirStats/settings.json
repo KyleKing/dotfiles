@@ -122,13 +122,13 @@
   "panel": {
     "collapsedModules": [
       "gpu",
-      "cpu",
+      "thermal",
       "memory",
-      "system",
       "battery",
       "disk",
-      "thermal",
-      "network"
+      "network",
+      "system",
+      "cpu"
     ],
     "processSort": "cpu",
     "showsHistoryChart": true

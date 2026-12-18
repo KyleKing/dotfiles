@@ -9,14 +9,19 @@ Every PR create, retitle, and summary goes through `~/.config/my_config/ai-gh-pr
 (`--help` per subcommand).
 A repo with its own PR-writeup script or skill wins over this one.
 
-`create <title>` opens the PR, `title <title>` retitles it, `get` prints the current
-summary, and `describe <body>` replaces it, moving a legacy `AI Summary:` comment into
-the description.
+`create <title>` opens the PR (`--draft` opens it as a draft, `--base <branch>` targets
+a stack level), `title <title>` retitles it, `get` prints the current summary, and
+`describe <body>` replaces it, moving a legacy `AI Summary:` comment into the
+description.
 The summary lives in the description so reviewers skip the scroll, and this overrides
 any skill that edits PR bodies another way.
 
 Run `describe` right after `create`, unconditionally, unless the user says to skip it
 for that PR.
+Pass a long body as `describe @<scratchpad>/<lane>-<pr>/body.md --pr N`, with the file
+under a directory named
+for your lane and PR: the scratchpad is shared across sessions, and a shared `body.md`
+put hq#5538's text on hq#5536.
 Run it again whenever a push changes what the summary claims.
 When the scope changes, retitle as well, since the title becomes the squash-merge
 subject.
@@ -92,6 +97,7 @@ Approach states the idea, not each change, and drops when the opening line alrea
 it.
 Review guidance names at most three hunks, and a checkbox is only for a call CI or the
 merge button does not gate.
+An unticked checkbox holds the merge, so a step for later starts with "After deploy,".
 How to test goes on every PR that changes behavior and never names a test or `make`
 command.
 Evidence is what you ran in this session, with long logs in `<details>`.
