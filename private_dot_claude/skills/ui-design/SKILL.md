@@ -1,234 +1,203 @@
 ---
 name: ui-design
-description: How to structure a web page so the reader's eye knows where to go. Use when designing or reviewing any UI (a mockup, a template, a dashboard, an internal tool page), when a page "has no focal point", reads as AI slop, or is a wall of equal-weight chips, boxes, and lines, and before building any page that asks a person for a decision. Carries the vocabulary (visual hierarchy, Gestalt grouping, progressive disclosure, action zone), the rules from Refactoring UI, Laws of UX, and NN/g, the page shapes for operate-mode tools, and the pre-ship checklist. sources.md has the citations.
+description: Lay out, compare, and review web pages and terminal UIs so the eye follows one path to one focal point. Use when designing, reviewing, or fixing any UI (page, dashboard, form, TUI, text chart), choosing between layouts, grading a screen on the rubric, removing the tells that make a screen or its copy look AI-generated, or building shared components and their empty, loading, error, and overflow states.
 ---
 
 # UI design: where the eye goes
 
 A page works when a reader who has never seen it knows, in two seconds, what it is for,
-what needs them, and what to press.
-Everything else on the page is context and recedes.
-This skill is the vocabulary to name what is wrong, the rules that fix it, and the
-checklist to run before a page ships.
-[sources.md](sources.md) has the citations.
+what needs them, and what to press, and can read it along one path without doubling
+back.
+Everything else is context and recedes.
 
-## The diagnosis: three questions and the squint test
+This file covers the common case. One hop away:
 
-Run these on a screenshot before touching code, and write the answers down.
+- [explore.md](explore.md): sketch three to five layouts, grade them, and combine the
+    best.
+    Read it for a new page, a redesign, or a layout people disagree on
+- [rubric.md](rubric.md): the 18 graded questions, anchored on real triage bugs, which
+    ones need a click or a live page, and how to calibrate them.
+    Read it whenever you
+    score a screen or compare variants
+- [components.md](components.md): when to extract a part, tokens, variants, and one part
+    rendering every state.
+    Read it before writing a component or any page-local style
+- [deslop.md](deslop.md): the defaults that make a screen read as generated, and the
+    copy rules that replace them.
+    Read it when a screen "looks AI-made", before sharing
+    mocks, and when writing product copy
+- [reference.md](reference.md): the vocabulary, page shapes for tools (including guided
+    flows and match-and-confirm), and the detail rules for numbers, evidence, charts,
+    and feeds
+- [sources.md](sources.md): the citations
 
-1. Where does the eye land first, second, third?
-    Blur the screenshot (or squint) until
-    the text is unreadable.
-    What remains is the hierarchy the page actually has.
-    If three
-    or more things stay equally dark, the page has no focal point
-1. What is the one thing this page wants the reader to do?
-    If the answer is "it depends
-    on the row", the page is a list and the row needs the focal point instead
-1. What on the page is action and what is context?
-    Action is a question, an input, a
-    choice, a button.
-    Context is everything that helps decide.
-    If they are interleaved,
-    the reader scrolls to find the input, which is the failure "I can't tell you need my
-    answer"
+The rules here hold in any medium. What a medium adds lives one hop away, and each file
+names its sizes, its visual tells, and its keyboard rules:
 
-The result of the diagnosis is one sentence: "the focal point is X, the action zone is
-Y, everything else is context".
+- [web.md](web.md): widths, hover, reduced motion, screen readers, and HTML mocks for
+    review
+- [tui.md](tui.md): the cell grid, text charts, glyphs, and keys
+
+A repo's own design doc wins where it speaks: hq's `DESIGN.md`, and irm's `ui-design`,
+`design-review`, and `unslop` skills with `dashboard/AGENTS.md` → Disclosure and
+Density.
+For a review report's shape, use the `design-review` skill.
+
+## Diagnose a screenshot first
+
+Write these answers down before touching code.
+
+1. Squint until the text blurs. If three or more things stay equally dark, the page has
+    no focal point
+1. Trace the reading path from the first thing read to the action, and from each label
+    to its value.
+    Count the reversals and the jumps across a wide gap.
+    Each one is a zig-zag
+1. Name the one thing the page wants the reader to do.
+    "It depends on the row" means the page is a list and the row needs the focal point
+1. Split action from context.
+    Action is a question, an input, a choice, a button.
+    Context helps decide.
+    Interleaved, the reader scrolls to find the input
+1. Push the states: none, one, and many records, the longest real value, a missing
+    value, a failure, and the narrowest supported size.
+    Most triage bugs live here, not
+    in the happy path
+1. Count the repeats. A string, icon, or button on every row, or a box at every level,
+    is a default nobody chose ([deslop.md](deslop.md))
+
+The result is one sentence: "the focal point is X, the path runs from X to Y, the
+action zone is Z, everything else is context".
 Build to that sentence.
+When a person says a screen reads badly but can't say why, name the failing step and
+show two layouts as mocks instead of asking them to explain.
 
-## Vocabulary
+## One reading path
 
-Use these words in reviews, because "it looks busy" names nothing and "four focal
-points of equal weight" names the fix.
+The eye travels one way through a task. Every zig-zag costs a fixation and a moment of
+"where was I".
 
-- Visual hierarchy: the order the eye consumes elements, set by contrast, size,
-    weight, color, position, and isolation.
-    Three sizes at most, two large elements at
-    most
-- Focal point: the one element with the most contrast.
-    One per screen, at the top of
-    the reading order.
-    The primary button and the one accented word belong to it
-- Scan patterns: F-pattern (across the top, down the left) on text pages, layer-cake
-    (headings only) on structured pages, spotted (hunting for a number or a link) on
-    tables.
-    Design for layer-cake and spotted on a tool page: headings and numbers have to
-    carry the meaning alone
-- Gestalt grouping: proximity (near means related), similarity (same shape means same
-    kind), common region (inside one border or background means one group), uniform
-    connectedness (a line or rail joins things).
-    Whitespace groups before a border does.
-    A border is the strongest grouping cue and the first one to overuse
-- Chunking and Miller's law: working memory holds a handful of things.
-    A row with seven
-    chips is seven things. Three is the ceiling before the chips become noise
-- Von Restorff (isolation) effect: the one element that differs is the one remembered.
-    Accent color works only while it is rare
-- Serial position: first and last are remembered.
-    The first row and the last button
-    matter most
-- Progressive disclosure: the always-visible surface answers the common case and one
-    expand gives the rest.
-    Two levels at most. Each pointer says what the reader will
-    find, so they can skip it
-- Staged disclosure: a linear sequence, one step at a time (a reader that advances
-    through items).
-    Fine when steps are independent, wrong when the reader needs to go
-    back and forth
-- Action zone and context zone: the part of the page that takes input, and the part
-    that informs it.
-    They do not interleave
-- Signifier and affordance: what shows an element can be pressed.
-    A button looks like
-    a button. A row that opens says so (chevron, hover, cursor)
-- Information scent: a link or label that predicts what is behind it.
-    "Evidence" is
-    weak scent. "9 runs on this host this week, 2 timed out" is strong
-- Density: how much fits in a viewport without the reader losing their place.
-    Linear's
-    rows are the reference for compact rows that still carry the fact that matters
-- Doherty threshold: under 400 ms between press and response, or the reader loses the
-    thread
-- Jakob's law: readers expect the conventions of every other product.
-    Settings under the
-    account name, search under Cmd-K, Esc closes, Enter submits
-- Hick's law: choice time grows with the number of options.
-    Two buttons, not five
-- Fitts's law: the target the reader needs most is big and close to where their
-    pointer already is
-- Tesler's law: some complexity cannot be removed, only moved.
-    Put it on the side that
-    can bear it (code, the dispatcher) rather than the reader
-- Peak-end rule: the last step of a flow sets the memory of it.
-    The "done, next" moment
-    is designed, not defaulted
+- Labels share one column and values share the next, at the same position on every row.
+    A value floated to the far side of a wide row, or a column that moves per row, makes
+    the eye cross the gap and hunt
+- Put a label above its value, or keep the pair in a two-column grid with a fixed label
+    width.
+    Never label left and value right across a full-width row
+- Reserve the slot of anything optional (a badge, an icon, a count), so a row without it
+    doesn't shift the rest
+- Text comes before graphics on a line: labels in fixed columns, then the chart in the
+    width left over
+- Don't alternate sides between sections. Align images and blocks with their text
+- Share edges. Count the distinct left edges in the main column.
+    More than a few is
+    drift
+- The path ends at the action: the primary button sits where reading ends, on the
+    inputs' edge
+- Order follows the job. What the reader decides on comes first in the row and the page
 
 ## The rules
 
-From Refactoring UI, NN/g, and Laws of UX, compressed to what decides a page.
+Weight
 
-**Hierarchy**
+- Decide which element wins before styling any.
+    One focal point per screen
+- Hierarchy comes from weight and color before size: two weights, three text colors,
+    three sizes plus mono
+- Quiet the metadata rather than enlarge the title
+- One accent, spent on what waits on the reader.
+    Finished items recede.
+    A state color always comes with a word or a shape
+- One primary button per screen, and destructive is never primary.
+    A button repeated on every row is secondary or appears on hover
 
-- Not all elements are equal. Decide which element wins before styling any
-- Hierarchy from weight and color before size.
-    Two weights (regular, semibold) and
-    three text colors (primary, muted, faint) carry most of it.
-    Three font sizes plus
-    mono
-- De-emphasize to emphasize. To make the title stand out, make the metadata quieter
-    rather than the title louder
-- Labels are a last resort. "Owner: Gus" becomes "Gus" with an avatar or a position
-    that says what it is.
-    Uppercase micro-labels on every block are the slop tell
-- One accent color, spent only on the thing that needs action.
-    Finished items recede
-    in opacity or weight.
-    Secondary chips are grey
-- Separate visual hierarchy from document hierarchy.
-    An h2 may be small and quiet
+Spacing and lines
 
-**Grouping and lines**
+- Space inside a group is smaller than space between groups, and every gap comes from
+    the spacing scale
+- Group with spacing first, a background tint second, a border last
+- Sections of one story share one surface and split with dividers.
+    A box is for something separately actionable
+- Nothing touches or overlaps at any supported size
 
-- Start with too much whitespace, then take it away
-- Group with spacing first, background second, border last.
-    Before a border, ask "can
-    spacing alone show this group?"
-- Fewer borders. A section divider every 40 px turns a page into ruled paper.
-    Replace
-    with spacing, a background tint, or a single rail
-- Cards are not the default. Sections of one story share one surface.
-    Boxes are for
-    things that are separately actionable
-- Align to a grid of 4 or 8 px. Ambiguous spacing (a heading equidistant from the block
-    above and the block below) breaks grouping
+Content
 
-**Text and numbers**
+- The first screen states the answer in one line, before any chart or table
+- Show each fact once, nearest the decision it informs
+- The first two words of a row or heading carry its meaning
+- Never show internals: ids, enum keys, JSON, markup source, `None`.
+    Name a thing by its title, with the id muted beside it, copyable and linked
+- Write each string for this reader. A label on every row, an empty value printed as
+    content, and a noun taken from the data model are generated, not written
+- Name who acts, including an AI, and say what still needs a person.
+    Buttons are a verb and its object
+- A number needs a reference (a target, baseline, trend, or denominator) and a link
 
-- Line length 60 to 75 characters for prose
-- Tabular numerals in tables and rows
-- A date is relative in the row ("2h ago") with the absolute value on hover and copied
-    on click.
-    A row never shows three dot-joined timestamps
-- A number without a reference is decoration: "320 ms" needs "p95 1.4 s" or a target
-    or a trend beside it
-- Front-load. The first two words of a row or a heading carry the meaning, because the
-    layer-cake scan reads only those
-- Do not rely on color alone for state. Pair it with a word or a shape
+Conditional states
 
-**Action and input**
+- One part renders every state in its own footprint: empty, loading, error, partial,
+    overflow, long text, missing data.
+    components.md has the table
+- Empty says what would fill it, failed never looks like success, and waiting says what
+    it waits on
+- Long text clamps by lines with the full value on hover and copy.
+    Overflow says "Showing N of M" and never cuts silently
 
-- The action zone sits at the top of the pane the reader opened, in one surface:
-    the question, the input, the primary button, the secondary button.
-    Context follows
-    beneath and scrolls
-- One primary button per screen. Secondary is outlined or ghost.
-    Destructive is never
-    primary
-- Explicit controls for moving between items (Previous, Next, Close) plus the keys.
-    A key hint alone is not a control
-- Every tooltip is a courtesy, never a requirement: nothing task-critical lives only in
-    a tooltip.
-    Chips, abbreviations, and compacted numbers get one on hover and on focus,
-    consistently across every instance
-- Empty states say what would fill them and how
-- Under 400 ms, or show that something is happening
+Flow, clicks, and interaction
 
-**Evidence and data**
+- Count the actions in the main story from arrival to done.
+    Re-selecting a record, a tab inside a tab, and a link that drops typed input are
+    clicks the design owes
+- An action on one record sits on that record, and a decision lands on the next item
+- One control per action, and an element opens the same place everywhere.
+    Moving between items has visible Previous, Next, and Close controls with their keys
+    beside them, since a key hint alone is not a control
+- Interactive things look interactive at rest, and their hit area covers what looks
+    pressable.
+    Nothing task-critical lives only in a tooltip
+- A press answers within 100 ms, or shows progress.
+    Nothing moves that the reader
+    didn't move.
+    Motion lasts 100 to 300 ms, shows where a thing came from, and stops when the reader
+    asks for reduced motion
 
-- Show the data, not a sentence about the data.
-    "2 of 9 timed out" becomes a nine-row
-    table (when, host, outcome, link), or a strip of nine marks with the two in color
-- A typed block per kind of evidence, each with one renderer: a count with a reference,
-    a series with an axis, a table with a link per row, an event list with sources, a
-    before/after.
-    A model may choose which tool to call and with which parameters, and
-    the tool's typed result picks the renderer.
-    A model never authors the layout
-- Every number and every id deep-links to its source, at the narrowest anchor the source
-    offers
-- A rendering with a sentence like "a diagram is one expand away" is a placeholder.
-    Placeholders are labeled as such or removed
+## Explore, grade, combine
 
-## Page shapes for a tool
+For a new page, a redesign, or a disputed layout, don't build the first idea.
+explore.md has the full process:
 
-Pick the shape from what the reader does on the page.
+1. Frame the job, the user, how often they come, and the flow, with real data (or
+    prod's real sizes) for every state
+1. Sketch three to five variants, at least one basic and at least one novel, each with
+    the source of its idea
+1. Grade each on rubric.md with a grader who didn't draw it
+1. Combine: first check whether each winner is best at a different stage of the visit,
+    then merge the strongest traits
+1. Re-grade the combination. It must match or beat each parent where it borrowed
+1. Record the scores, the recipe, and why each loser lost, in the PR or the artifact
 
-- A queue (Home, inbox): the focal point is the first item and the count.
-    Rows are
-    one line with the lead word first ("needs you", "with Doggo", "queued") and the title
-    second.
-    Opening a row is a staged reader with the action zone on top
-- A list with state (Tasks): grouped by what the reader does next, in that order, with
-    the group that needs them at the top.
-    The group heading is quiet and the needed row
-    carries the accent
-- A story (an observation, an incident, a subject): title, one-paragraph dek, state,
-    then milestones in time order with repeats collapsed, ids behind one expand
-- A document (atlas): one column, a section rail, numbers at the top with references,
-    then how it works, then what customers said.
-    No cards
-- A dashboard (Meta): a grid of number-with-reference tiles separated by spacing, each a
-    link to the series behind it.
-    No tile borders
-- A command palette: search over everything, with a second level for a mode switch
-    (view as, jump to) rather than a separate control in the chrome
+For a fix to one screen, grade the before and after on the questions the fix touches.
 
-## Pre-ship checklist
+## Components
 
-Run on desktop and at 390 px. Fix every miss before the review.
+Compose the repo's kit, and write no page-local CSS, inline style, or literal color.
+Tokens over literals, variants over copies, and every state rendered by the part itself.
+components.md says when to extract.
 
-- [ ] Squint test: one focal point, at most two secondary
-- [ ] The action zone is at the top of the opened pane and holds the input and both
-    buttons
-- [ ] Three font sizes plus mono, two weights, three text colors
-- [ ] Accent color appears only on what needs action, and on at most one in ten elements
-- [ ] Every border answered "spacing could not do this"
-- [ ] At most three chips per row, each with a tooltip on hover and focus
-- [ ] Every date is relative with the absolute value on hover
-- [ ] Every number has a reference (target, baseline, trend, or denominator) and a link
-- [ ] Every id, host, run, and customer deep-links
-- [ ] Previous, Next, and Close are visible controls, and the keys are listed beside them
-- [ ] Empty state written for every list
-- [ ] No placeholder sentence standing in for data
-- [ ] Nothing horizontal scrolls at 390 px except a table that says so
+## Before it ships
+
+Run at the widest and narrowest supported sizes, in both themes, and finish the
+medium's own checks in web.md or tui.md.
+
+- [ ] Squint test: one focal point
+- [ ] Reading path traced, with no reversals, and labels and values in fixed columns
+- [ ] The action zone sits at the top of the opened pane, input and buttons together
+- [ ] Accent only on what needs action, and every state color paired with a word
+- [ ] Every border answered "spacing couldn't do this"
+- [ ] None, one, many, longest, missing, loading, and failed each rendered and read
+- [ ] No ids, keys, JSON, or markup source on screen
+- [ ] Every number has a reference and a link, and every id deep-links
+- [ ] Nothing overlaps, clips, or scrolls sideways at the narrowest size
+- [ ] deslop.md's sweep done: no repeated labels, empty values, or box at every level
+- [ ] Keyboard path walked, and every repeated control names its object
+- [ ] Main story's click count written down
+- [ ] No rubric question scores 1

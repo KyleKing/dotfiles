@@ -5,26 +5,55 @@ description: Run a multi-hour coordinating session (attended or unattended) that
 
 # Coordinator
 
-Wall-clock time goes to waiting on CI, merge queues, reviews, and agents.
-Never wait on one thing while other work is available.
+About 80% of a PR's open time is it waiting on us: findings nobody answered, approved
+PRs
+nobody queued, drafts, and red CI (398 PRs, Dec 16 to 18).
+CI, HQ, and the queue take 16%.
 `[[name]]` below is a memory in
 `~/.claude/projects/-Users-kyleking-Developer-coverbasedev/memory/name.md`.
 Read it when the step it sits on comes up.
 
 ## Every turn ends with a full board
 
-1. Read the board: `tk status`, `tk list --ready`, `tk questions`, run from
-    `~/Developer/coverbasedev` (project prefix `cove`)
+1. Read the board from `~/Developer/coverbasedev` (project prefix `cove`): `tk next` gives
+    each open PR's one next action, the questions to ask Kyle, and the next new item.
+    `tk status` has goals and open questions
 1. `ListAgents` and `git status` per lane.
     Free means a clean tree and no live agent
-    [[check-lane-owner-before-dispatch]], [[no-nueve-lane]], [[no-new-lane-clones]]
-1. Give each free lane the highest-value ready item, and each open question an owner or
-    a dated reason it waits ([[unattended-backlog-sources]], [[match-agents-to-open-prs]])
+    [[check-lane-owner-before-dispatch]], [[no-nueve-lane]], [[kyle-manual-lanes]],
+    [[no-new-lane-clones]]
+1. Fill every free lane by the policy below, and give each open question an owner or a
+    dated reason it waits ([[match-agents-to-open-prs]])
 1. Report in a few lines: merged, in flight, blocked and why, next
 
 Waiting is a background process that re-invokes you, never the end of the turn:
 `sleep 600` between merge passes, or `~/.config/my_config/ai-pr-wait.py owner/repo#N`.
 Don't poll `gh pr checks` or arm a Monitor on CI.
+
+## What goes next
+
+Three streams run at once with about equal priority: landing open PRs, Kyle's manual
+steps, and customer problems nobody owns.
+A free lane takes the most important ready item, with a little round robin so no stream
+starves.
+
+- Subagents do the work in every stream. One that needs Kyle returns the question and
+    stops; ask it, then start a fresh agent with the answer
+- A manual step works the same way: an agent prepares it (link, values, command, what
+    success looks like), you walk Kyle through it, an agent or a quick check confirms it,
+    and tk closes it
+- Open PRs come in `tk next` order. Claim one with `tk start <repo#N>` as you dispatch, so
+    no other session takes it
+- `tk start` refuses new work while more than 20 ready PRs wait for an agent.
+    Kyle's
+    requests and steps, customer harm, a broken deploy, and a lane no PR fits go ahead with
+    `--new "<which>"`
+- When the streams leave a lane free, take the next item from the backlog, the Linear
+    cycle, or the roadmap ([[unattended-backlog-sources]]).
+    An idle lane with ready items is
+    a coordinator bug
+- A problem found has an owner only once a PR or a running agent has it: name that owner
+    in the same report, or say "nobody yet"
 
 ## The board is tk
 
@@ -34,10 +63,16 @@ Mirror each of its goals 1:1 as a tk milestone labeled `reliability-update`
 (`tk create -t milestone -l reliability-update`), and put everything else under one
 milestone titled "Outside the update", which loses priority.
 When a new update posts, reconcile the milestones against it before dispatching.
-Map every PR and worker to a milestone with `tk link` and `-parent`.
+Map every item to a milestone with `--parent`, and link each PR the moment it opens
+(`tk update <id> --link <url>`), so the merge closes the item.
 
-Every question-tool answer becomes a `tk comment` or a new item before the next dispatch
+Every question-tool answer becomes a `tk update <id> --comment` or a new item before the
+next dispatch
 [[question-answers-are-asks]].
+A "no" also deletes the idea's source doc in ai-output and lands in memory in the same
+turn,
+and every brief that files tickets or asks Kyle screens against memory first: a rejected
+idea left on disk came back as irm#21860, a question, and DEV-13146 (2026-12-16 to 17).
 When to ask and how: "Attended or unattended" below ([[ask-via-question-tool]],
 [[no-question-tool-unattended]]).
 
@@ -45,8 +80,11 @@ When to ask and how: "Attended or unattended" below ([[ask-via-question-tool]],
 
 Kyle is attended when he has written in the session within the last two hours or says
 so.
-Attended, ask with the question tool: batch open decisions (two to four per call), walk
-manual steps one screen at a time, and put each answer on tk at once.
+Attended, ask with the question tool as soon as something blocks on Kyle, without
+waiting
+for a pass or another stream: batch what is open (two to four per call), walk manual
+steps one screen at a time, and put each answer on tk at once.
+Listing an item as "waiting on Kyle" is not asking.
 Unattended, never call it: queue with `tk ask` and log in
 `ai-output/TRIAGE-QUESTIONS.md`.
 Rewrite the cron prompts when the mode flips, because a prompt that says "Kyle is AFK"
@@ -61,14 +99,24 @@ Channel ids and per-signal detail: [references/watch-list.md](references/watch-l
 Every 10 minutes, with cheap calls done yourself:
 
 1. Alarm channels for prod, stage, and HQ, high and low urgency.
-    Every top-level message without a reply from Kyle's account gets a threaded reply at
-    its exact `Message TS`, HQ Bot notices included ("HQ has stopped on hq#N", "waiting
-    for a person").
+    A new ALARM or HQ Bot notice ("HQ has stopped on hq#N", "waiting for a person")
+    without a reply gets one threaded reply at its exact `Message TS`.
+    An OK, a repeat of a flapping alarm, or any post whose cause another thread already
+    states gets no reply: a "nothing new" bot post is noise (Kyle, Dec 18, on an r53 OK)
     For an HQ notice, act first (fix label, review, answer), then reply with what you did.
-    Send one triage agent for any alarm that needs real investigation
+    Before any post outside the alarm channels, ask who wrote it, who it asks, and
+    whether that reader needs this from a bot now; a thread Kyle opened to ask a teammate
+    gets no bot reply, and its evidence goes to Kyle in chat or on tk (#on-call, Dec 18).
+    A reply in an alarm thread is about that alarm only, and names a cause only after the
+    alarm's own datapoint matches the metric that produced it (the 05:41Z queue alarm was
+    first blamed on codegen CodeBuild, and its value was `hq-worker` queue age, Dec 18).
+    A finding unrelated to the alarm goes on tk or its PR, never in the thread.
+    Send one triage agent for any alarm that needs real investigation.
+    A triage agent comments once, on the canonical ticket only, and links duplicates there
+    instead of commenting on each (DEV-13132/13133/13135 each got a comment, 2026-12-17)
 1. Slack messages tagging @oncall since the last check: investigate, dispatch a fix into a
     free lane, and reply in-thread
-1. HQ stops: Bot DMs, `list_questions`, and `list_runs` waiting on input.
+1. HQ stops: Bot DMs and `mcp__hq__runs` (kind=questions, and runs waiting on input).
     Answer what the evidence settles and bring the rest to Kyle
 1. Linear inbox (`get_notifications` unreadOnly): act on each HQ notice (review its PR,
     answer its question, critique its finding), mark it read, and bring Kyle the ones
@@ -80,18 +128,42 @@ Every 10 minutes, with cheap calls done yourself:
     Each verdict also feeds HQ: a false positive, an imprecise or unreadable ticket, or a
     wrong owner becomes an hq fix for the whole class
     ([references/improving-hq.md](references/improving-hq.md))
-1. Stage post-deploy warnings as well as failures: `smoke_findings` for new AI-judge
+1. HQ's own output volume, treated like a broken HQ review: count Linear issues HQ Bot
+    created since the last pass (`list_issues` createdBy HQ Bot) and HQ's Slack posts.
+    More than 3 tickets in a pass, any ticket for an alarm already OK, or a repeat of an
+    open or recently closed ticket is a runaway: stop the source first (flag or gate PR,
+    merged on green), then mark the repeats Duplicate with no comments, then check who
+    besides Kyle got assigned or notified.
+    Linear's triage agent bouncing an HQ ticket for missing evidence is the same class
+    (7 stale alarm tickets in 30 minutes after hq#5419, 2026-12-17; gate is hq#5444).
+    So are repeat codegen runs: the first time a second run on one ticket shows, list
+    `mcp__hq__runs` kind=list by that ticket, and two or more in a window is a runaway.
+    On 2026-12-17 a second DEV-13149 run read as "same question, one answer covers both"
+    and the count, five runs in two hours, surfaced only a pass later (fix hq#5456)
+1. Stage post-deploy warnings as well as failures: the smoke posts in
+    #nonprod-sys-pulumi-activity for new AI-judge
     warnings and server error shapes on the newest stage deploy.
     A warning that repeats across deploys is a defect to fix before it reaches prod
-1. `land.sh` on approved PRs, `change-review-apply` on PRs with open threads, and irm prod
-    plus hq deploy health
+1. `tk next`: queue what it says to queue, hand each finding, conflict, and red check to HQ
+    or an agent, and ask Kyle its questions.
+    Then irm prod plus hq deploy health from `mcp__hq__deploys` (a `gh run list` on irm's
+    deploy workflow returns
+    preview runs from the day before and reads as healthy)
 
-No alert may sit unanswered for longer than 15 minutes.
+No new ALARM may sit unanswered for longer than 15 minutes.
+Reply only with the exact `Message TS` a detailed read returned: a concise read omits
+it, and a guessed `thread_ts` posts top-level as Kyle (2026-12-18).
+Compute each Slack `oldest` from `date -u +%s` minus the window, never by hand: on
+2026-12-18 three passes read from an hour in the future and reported every channel
+empty.
 
 Each hour, spawn one fresh Sonnet agent with the brief in the watch list, then read its
 report into tk.
 Never reuse the previous sweep agent [[compact-subagents]], and never tell it to skip a
 class of alert message.
+A thread-ownership line limits whose posts it replies to, never which sections it runs:
+say "run every section" (2026-12-17, "reply to alarm messages only" ran section 1
+alone).
 
 Every 6 hours, spawn one fresh Sonnet agent to audit HQ's reviews from the window: real
 versus wrong findings, misses that a person, CI, or a later commit caught, cost and
@@ -99,36 +171,135 @@ latency, and presentation.
 It appends to the day's review-quality note and opens one hq fix PR per repeated
 pattern.
 
+Each hour, also audit HQ Bot's Slack posts (alarm threads, #sys-hq-alerts,
+#sys-hq-flags,
+#on-call) with one fresh Sonnet agent: check each claim against logs, deploys, and PRs,
+and grade it correct, correct-but-noise, or wrong.
+Intervene only on wrong posts, with a one-line `_Bot check:_` correction and its
+evidence
+in the thread; leave correct posts alone, noisy ones included.
+Grades go in the day's review-quality note, and a defect that repeats becomes one hq
+fix.
+Kyle's example of a post to grade: a late reply that restated his analysis, framed an
+intended permission boundary as "inspection was blocked", and ended on an unowned ask.
+
 ## Plan the week across every lane
 
 Each week takes its goals from Pulse (the weekly Linear project update).
-Spend about 70% of lane time on those goals and about 30% on maintenance (CVEs, alarm
-causes, HQ fixes, flaky tests, tool gaps), and check the split on tk at each hourly
-sweep.
-Every lane in `~/Developer/coverbasedev` that is not reserved holds a live worker or a
-reviewed PR waiting to merge.
-An idle lane with ready tk items is a coordinator bug.
+New work is about 70% those goals and 30% maintenance (CVEs, alarm causes, HQ fixes,
+flaky tests, tool gaps).
+Check the split on tk at each hourly sweep.
 
 ## Dispatch and merge
 
 - Brief from state read just now: the defect, the invariant, and the evidence, never the
     fix's shape [[worker-prompts-state-the-problem]].
     Prove the premise yourself with a query you have seen return a positive.
-    An unproven premise goes to Kyle as a question
+    An unproven premise goes to Kyle as a question.
+    A cause from an earlier worker's report is a premise too: hand it on as a lead to
+    check, never as the defect (the `/oncall` brief named `Shared.get`, and the time was in
+    work-status reads, 2026-12-18).
+    A load or quota figure in a question to Kyle covers at least 7 days and names its
+    window: one afternoon's 77% hid a week that had already passed 100% (2026-12-18).
+- Before handing Kyle a manual step, read the code or page that receives the input.
+    HQ's Configuration box was a plain-text note, and a live token went into it
+    (2026-12-18)
+- Take lane and tk ids from `ls` or `tk`, never from memory, and run `tk checkouts`
+    in the same turn as the dispatch: a worker moved another session's `irm-1-review`
+    off its branch (2026-12-18)
+    Before briefing an ask, search the last day's merged PRs for it: irm#22022 had cut
+    Sentry rates an hour before the worker drafted irm#22032 from stale counts
+- Every brief that changes code names the checks behind about three quarters of HQ's
+    round-one findings (306 threads, Dec 16 to 18):
+    - Search for an existing helper or rule before writing one
+    - List every caller, test, mock, and sibling of what changed, each fixed or not affected
+    - A failed, capped, or paged read says it is incomplete, never "none"
+    - Time windows are right at both ends
+    - A claim, write, or send survives a retry and a second worker
+- Before merging a UI PR, an agent that didn't write it checks one on-screen claim in the
+    screenshot against prod (hq#5541's shot said "no fix tried" after irm#21982 merged)
+- One open PR per HQ subsystem: batch small fixes to the same files
+    (`codegen/run.py` changed in 18 PRs over Dec 17 and 18)
 - Two hard lines in every brief: workers never merge, and never dispatch, rerun, or
     cancel a prod deploy by hand.
     Workers push, report, and stop [[workers-stop-after-push]], with `HK=0` on every
     commit and push [[resource-pressure]]
+- Anything past one or two plain commands goes to a subagent.
+    The coordinator keeps
+    decisions, asks, tk, and merges (Kyle, Dec 18)
+- Every brief that touches a page loads the ui-design skill and verifies at 390px and
+    desktop: Kyle reads HQ on his phone, and misaligned nav labels plus a load that
+    painted three times shipped unnoticed on the alarm page (Dec 18)
+- Prod-data screenshots of a stacked UI PR wait until the stack's migrations deploy; check
+    the branch's Alembic head against prod first (hq#5611 500ed on an undeployed column)
+- hq CI skips draft PRs, so hq briefs open PRs ready, never "draft until green":
+    hq#5602 and #5603 sat as drafts with no CI waiting on a green that never came (Dec 18)
+- Red main belongs to HQ's own red-main fixer first: look for an open
+    `hq-bot/red-main-*` PR and give it 20 minutes before dispatching a worker (hq#5596
+    and #5597 landed the same fix in the same minute, Dec 18).
+    A missed or wrong auto-fix is an hq fix [[fix-the-autofixer]]
+- A run's `createdAt` is when it was queued, never when it finished: read `updatedAt`
+    with `status` before saying a deploy is done (an alarm reply called the 09:09Z irm
+    deploy finished when it ran to 09:22Z, Dec 18)
+- A brief stacked on another open PR names the new branch and forbids pushing to the
+    parent's head (the #5593 worker pushed onto #5579's branch first, Dec 18)
+- While the screen is locked, `user-*` AWS profiles and `dev:prod` fail
+    [[creds-refusal-means-screen-locked]], so UI briefs say: push the code, mark shots
+    pending, and add the retake to the morning list
+- Read each report's "unverified" list before recording its PR: when it says the fix
+    may not move the measured symptom (hq#5532 first moved a GIL-bound `json.loads` to a
+    thread), send the worker back on the same branch before HQ spends a round
+- Briefs that touch HQ also forbid the HQ MCP `triage` tool, which starts a real prod
+    triage run (a lookup agent queued run 261105-30 on Dec 18), and give a `dev:prod`
+    worker a free `PORT_PREFIX` from 0 to 5 (higher ones overflow the port), since lanes
+    share prefixes and tunnels collide; workers kill only PIDs they started, never
+    `pkill -f tunnel` (it killed three lanes' servers on Dec 18), and keep scratch files
+    under
+    `<scratchpad>/<lane>/`, since every session shares one scratchpad
+- Every brief tells the worker that subagents run in auto mode, where a flagged call
+    waits on Kyle: single plain commands, no polling loops of any kind (`sleep`, `until`,
+    `pgrep -f`, which matched its own command line and never exited for the #5583 worker;
+    use `run_in_background` and wait for the notification), and Playwright
+    rather than Chrome for a localhost page (each new port asks for a site grant)
+    [[no-approval-prompts]]
 - Sonnet by default, Opus only for audits or design that need depth.
     One or two medium-to-large PRs per lane [[fewer-larger-prs]]
 - A lane changes hands only by handoff to a fresh agent with a short brief
-- Work with no input from another item starts now in its own lane.
-    A stacked PR is built while its parent is in review
-- irm PRs queue in parallel: the merge queue tests each against main, so queue every
-    approved, green PR with no open threads at once (Kyle, 2026-12-17).
-    Find them with one `gh search prs --owner coverbasedev --state open --review approved`
-    each pass, never from the PRs this session happens to track: irm#21880 sat approved
-    for five hours because it was off the tracked list
+- Read each worker's report against its brief's invariant and the memories the brief
+    names before relaying it, and send a bounded second pass on any gap (three of six
+    overnight reports needed one on Dec 17).
+    A PR whose checks never start is usually `CONFLICTING`: GitHub runs no pull_request
+    workflow on one, so read `mergeable` before anything else (hq#5458, 2026-12-18).
+    Merge main into a PR held on Kyle only once he has decided: an Alembic PR re-conflicts
+    every hour main moves, so an overnight remerge is spent again by morning (irm#21922)
+- Workers write intermediates under a name unique to their lane (`pr-body-<lane>.md`),
+    because agents share one scratchpad and a fixed name gets overwritten by a sibling
+- Name the lane in every brief and never let a worker pick "a free lane".
+    Two agents in irm-0-null tangled branches and a PR description on Dec 17.
+    Run irm's `.agents/irm-pr.py` only on the worker's own branch with an explicit `--pr`
+- Never queue a PR while a question about its scope is open with Kyle (irm#21970, Dec 17)
+- On a ticket or PR someone else owns, an agent comments only with verified evidence about
+    that ticket's own scope (code read, logs, a decision Kyle made), short, and never
+    reasoning from the title alone or proposing a plan the owner didn't ask for.
+    When in
+    doubt, put it on a Kyle-owned ticket that links to theirs.
+    Every brief that can write to
+    Linear or GitHub says so, the ai-output triage and spec-to-linear included.
+    2026-12-17: the comments on Chris's DEV-13127 and DEV-13122 helped; the one on
+    Kelechi's DEV-13045 had only the title for context and posted a plan built on
+    assumptions
+- Give each Slack thread one owner per pass.
+    Brief the second agent with the threads the first already owns (two agents replied to
+    one HQ digest with opposite claims on Dec 17)
+- A stacked PR is built while its parent is in review
+- irm PRs queue in parallel, because the merge queue tests each against main.
+    Which ones
+    may merge is `hq-review-merge`'s call
+- An `hq-bot-merge` PR that `tk next` still says to queue is one HQ could not merge: read
+    its last comment, then queue it with `merge-async`
+- A PR whose behavior Kyle has since overruled stays out of the merge pass until the PR
+    carrying his decision stacks on it, then both merge together (hq#5472 left tickets
+    unassigned after he chose on-call routing)
 - The coordinator merges per `hq-review-merge`, and its `references/pass.md` covers
     working a set of PRs to green in passes.
     After two consecutive failed deploys of a repo, stop merging there and make the

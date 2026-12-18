@@ -50,3 +50,16 @@ def test_pr_pass_blockers_stay_outside_the_summary():
     assert written == 'AI Summary: x'
     assert ai_gh_pr._ai_owned(written)
     assert footer.startswith('<!-- codesmith:footer -->')
+
+
+@pytest.mark.parametrize(('draft', 'expected'), [(True, True), (False, False)])
+def test_create_opens_a_draft_only_when_asked(monkeypatch, draft, expected):
+    calls = []
+    _, run_process = fake_gh(None, calls)
+    monkeypatch.setattr(ai_gh_pr, '_repo_has_label', lambda _: False)
+    monkeypatch.setattr(ai_gh_pr, 'run_json', lambda *_: {'defaultBranchRef': {'name': 'main'}})
+    monkeypatch.setattr(ai_gh_pr.subprocess, 'run', run_process)
+
+    ai_gh_pr.create('feat: Add x', None, draft, [])
+
+    assert ('--draft' in calls[0]) is expected

@@ -33,6 +33,17 @@ second-look inbox --json | jq -r '.[] | select(.bucket=="to review")
   | .items[]? | select(.draft==false) | "\(.repository)#\(.number)"'
 ```
 
+The inbox holds only what requests the user's review.
+For "review X's open PRs", list by
+author and skip the inbox:
+
+```sh
+gh pr list --state open --author <login> --json number,title,isDraft,baseRefName,headRefName
+```
+
+Check out in the repo's review checkout when it has one (irm: `irm-1-review`), never one
+reserved for the user's manual work.
+
 Skip drafts. Parallelize across two or three full checkouts at most, one review each,
 never a worktree, and leave a dirty tree alone because it is somebody's parked work.
 
@@ -104,8 +115,8 @@ When only the author can settle it, ask, with your proposed answer.
 The author should learn first whether the approach holds, then what must change before
 merge, then what is optional.
 
-- The body is posted only to push back on the premise or to state a condition on an
-    approval.
+- The body is posted only to push back on the premise, to state a condition on an
+    approval, or to report an HQ gap.
     When the approach holds, leave `body` empty and put what you challenged in
     the `note`, which stays local.
     The median posted body across 44 reviews is 8 words
@@ -165,9 +176,11 @@ After the pass, list what you found that
 HQ did not and any HQ finding you refuted, each with the diff line and what would have
 caught
 it (a repo rule, a skill gap, a file it never read).
-When the list has two or more items, offer
-the user a Linear ticket on HQ, and fold recurring ones into the repo's `code-review`
-skill.
+Check what HQ's test plan exercised, since a pass can mean it only saw an empty page.
+When HQ missed something that matters, say so in one or two sentences of the review
+`body`, mention the PR author, and leave the follow-up to them instead of filing a
+ticket.
+Fold recurring misses into the repo's `code-review` skill.
 
 ## Before staging
 
@@ -245,7 +258,11 @@ stop only `postgres -D` processes with parent PID 1 whose pytest is gone, never 
 Exercising a UI change is a core part of the review, so a diff-only read of one is
 incomplete.
 When the repo has a PR preview or UI-verification skill, use it first: it holds the
-sign-in and state-switching steps, and the author can open the same URL.
+sign-in, seeding, and state-switching steps, and the author can open the same URL.
+Sign in with that script rather than asking the user, and drive its saved state with
+Playwright.
+Use Chrome when the user asks for it.
+Use the preview's Storybook (irm: `/storybook/`) for states the app cannot easily reach.
 Otherwise start the app locally (`run`), and say which you used in the `note`.
 
 Drive each state the change touches (empty, one, many, failure, gated on and off,
@@ -277,9 +294,10 @@ list
 the states you drove in the review `note`.
 Crop to the problem and wait for loading to finish.
 The untracked-file rule above applies to the image files too.
-Keep attached images in an `evidence-<n>/` folder beside the batch file, because the
-post
-reads them later and a scratch directory may be gone.
+Keep attached images in an `evidence-<n>/` folder under second-look's state directory
+(`~/Library/Application Support/second-look/<host>/<owner>/<repo>/.second-look/` on
+macOS), because the post reads them later and a scratch directory may be gone.
+Reference them as `attach:<absolute path>`.
 
 ## Writing the comment
 

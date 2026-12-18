@@ -31,23 +31,25 @@ the group browser, and `export logs`, `stats`, and `summary`.
 
 ## Command map
 
-| Need                               | Command                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
-| Events for a window, as NDJSON     | `export logs '<glob>' --start 2h [--filter '<expr>']`                           |
-| The decoded payload, not the line  | `export logs '<glob>' --parsed`                                                 |
-| A sample without paying for it all | `export logs '<glob>' --limit 50`                                               |
-| How many of each value             | `export stats '<glob>' --by level --by parsed.http.status`                      |
-| Live tail                          | `export tail <group> [--filter '<expr>']`                                       |
-| Which groups exist, with metadata  | `export groups '<glob>'`                                                        |
-| Rank recurring errors and warnings | `export summary '<glob>' --start 1h`                                            |
-| A real query (billed)              | `export insights '<glob>' --query '...' [--language sql\|ppl]`                  |
-| Alarms and how often they fired    | `export alarms [<prefix>] --history`                                            |
-| Metric datapoints                  | `export metrics --namespace AWS/ECS --metric CPUUtilization`                    |
-| A metric's dimension names, values | `export dimensions --namespace WatchDoggo/App [--metric ErrorLogged]`           |
-| X-Ray traces in a window           | `export xray --start 1h --expression 'service("api")'`                          |
-| One trace's spans, as OTLP         | `export xray-trace <id>` (dashed, or the 32 digits a log line carries)          |
-| Cache size against its limit       | `cache status`                                                                  |
-| Interactive                        | `logs '<glob>' --start 2h` (`f` fields, `h` histogram, `p`/`x` pivots, `:xray`) |
+| Need                                | Command                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| Events for a window, as NDJSON      | `export logs '<glob>' --start 2h [--filter '<expr>']`                           |
+| The decoded payload, not the line   | `export logs '<glob>' --parsed`                                                 |
+| A sample without paying for it all  | `export logs '<glob>' --limit 50`                                               |
+| How many of each value              | `export stats '<glob>' --by level --by parsed.http.status`                      |
+| Live tail                           | `export tail <group> [--filter '<expr>']`                                       |
+| Which groups exist, with metadata   | `export groups '<glob>'`                                                        |
+| Rank recurring errors and warnings  | `export summary '<glob>' --start 1h`                                            |
+| A real query (billed)               | `export insights '<glob>' --query '...' [--language sql\|ppl]`                  |
+| Rank alarms by flapping             | `export alarms [<prefix>] --counts --start 7d`                                  |
+| One alarm's transitions, datapoints | `export alarms <name> --history --start 7d`                                     |
+| Where an alarm notifies             | `export alarms <prefix>` (`alarm_actions`, `ok_actions`, `alarm_rule`)          |
+| Metric datapoints                   | `export metrics --namespace AWS/ECS --metric CPUUtilization`                    |
+| A metric's dimension names, values  | `export dimensions --namespace WatchDoggo/App [--metric ErrorLogged]`           |
+| X-Ray traces in a window            | `export xray --start 1h --expression 'service("api")'`                          |
+| One trace's spans, as OTLP          | `export xray-trace <id>` (dashed, or the 32 digits a log line carries)          |
+| Cache size against its limit        | `cache status`                                                                  |
+| Interactive                         | `logs '<glob>' --start 2h` (`f` fields, `h` histogram, `p`/`x` pivots, `:xray`) |
 
 A cold `export logs`, `stats`, or `summary` sends a `--filter` CloudWatch can match
 exactly (text, phrases, `field:value`) as a server-side pattern and caches the result

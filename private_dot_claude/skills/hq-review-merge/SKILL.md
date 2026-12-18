@@ -79,7 +79,7 @@ without Kyle's OK.
 - To give HQ a conflict it can settle, add a case to the repo's `conflict:resolve`
     task.
     Don't resolve that conflict class by hand in each PR
-- Leave a PR that waits behind others DIRTY.
+- Leave a PR that waits behind others DIRTY until the one ahead merges, then resolve it.
     Resolving one at the back of the line costs
     a CI run that the next merge wastes.
     HQ's merge planner (hq#5081) resolves and
@@ -93,7 +93,9 @@ without Kyle's OK.
 - After any enqueue, confirm the PR joined with GraphQL
     `pullRequest { isInMergeQueue }`.
     `merge-async` can say "enqueued" without the PR
-    joining, a DIRTY PR never joins, and `gh pr view` has no such field
+    joining, a DIRTY PR never joins, and `gh pr view` has no such field.
+    An enqueue sent while required checks are still running returns `pending` and never
+    joins (hq#5617, #5618, #5620 on Dec 18), so enqueue again once they are green
 
 ## Profiles
 
