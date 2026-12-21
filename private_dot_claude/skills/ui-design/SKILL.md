@@ -26,6 +26,8 @@ This file covers the common case. One hop away:
     copy rules that replace them.
     Read it when a screen "looks AI-made", before sharing
     mocks, and when writing product copy
+- [tables.md](tables.md): table width, column priority, and folding.
+    Read it before building or reviewing any table or list with columns
 - [reference.md](reference.md): the vocabulary, page shapes for tools (including guided
     flows and match-and-confirm), and the detail rules for numbers, evidence, charts,
     and feeds
@@ -34,8 +36,8 @@ This file covers the common case. One hop away:
 The rules here hold in any medium. What a medium adds lives one hop away, and each file
 names its sizes, its visual tells, and its keyboard rules:
 
-- [web.md](web.md): widths, hover, reduced motion, screen readers, and HTML mocks for
-    review
+- [web.md](web.md): widths, hover, panes and Esc, the load budget, auditing a live
+    page, screen readers, and HTML mocks for review
 - [tui.md](tui.md): the cell grid, text charts, glyphs, and keys
 
 A repo's own design doc wins where it speaks: hq's `DESIGN.md`, and irm's `ui-design`,
@@ -87,6 +89,9 @@ The eye travels one way through a task. Every zig-zag costs a fixation and a mom
     doesn't shift the rest
 - Text comes before graphics on a line: labels in fixed columns, then the chart in the
     width left over
+- A table is as wide as its columns need.
+    The title column is sized to its longest title (up to 45ch), and a row's values sit
+    right after it, never across an empty field
 - Don't alternate sides between sections. Align images and blocks with their text
 - Share edges. Count the distinct left edges in the main column.
     More than a few is
@@ -104,6 +109,9 @@ Weight
 - Hierarchy comes from weight and color before size: two weights, three text colors,
     three sizes plus mono
 - Quiet the metadata rather than enlarge the title
+- An answer line's color follows its verdict against the baseline, never the mere
+    presence of a failure.
+    Two failures under a target of five read as on track
 - One accent, spent on what waits on the reader.
     Finished items recede.
     A state color always comes with a word or a shape
@@ -131,6 +139,15 @@ Content
 - Name who acts, including an AI, and say what still needs a person.
     Buttons are a verb and its object
 - A number needs a reference (a target, baseline, trend, or denominator) and a link
+- One target gets one label on every page.
+    "Open the alarm" never becomes "Open the
+    incident" elsewhere
+- A "new since you last looked" marker clears when the reader has seen the items, per
+    person and across devices, never on page load
+- Two surfaces that report one state (a banner and a page) read it from one source and
+    count what is still open
+- A caption, tile, or answer counts the rows it sits on.
+    "64 of 64 deploys succeeded" above three Cancelled rows is a second source
 
 Conditional states
 
@@ -139,6 +156,14 @@ Conditional states
     components.md has the table
 - Empty says what would fill it, failed never looks like success, and waiting says what
     it waits on
+- A terminal status splits by outcome: a run that finished without passing its checks
+    never reads "Done" beside a check mark
+- A liveness word ("Receiving", "Healthy") holds only inside its expected interval.
+    Past it the word turns stale, and the page answer can't read healthy (a webhook silent
+    for 428 h under "Everything is healthy.")
+- A clamp never hides a number's reference.
+    Put the target, baseline, or denominator before the clamp point or outside the
+    caption
 - Long text clamps by lines with the full value on hover and copy.
     Overflow says "Showing N of M" and never cuts silently
 
@@ -148,6 +173,11 @@ Flow, clicks, and interaction
     Re-selecting a record, a tab inside a tab, and a link that drops typed input are
     clicks the design owes
 - An action on one record sits on that record, and a decision lands on the next item
+- A nav entry stays inside the app or is marked as a link out, and its label, URL,
+    heading, and tab title agree.
+    A 404 never borrows a sibling page's crumb or title
+- Every pane is one part: one Esc closes it and returns focus to its opener, and opening
+    it never scrolls the page
 - One control per action, and an element opens the same place everywhere.
     Moving between items has visible Previous, Next, and Close controls with their keys
     beside them, since a key hint alone is not a control
@@ -155,6 +185,7 @@ Flow, clicks, and interaction
     pressable.
     Nothing task-critical lives only in a tooltip
 - A press answers within 100 ms, or shows progress.
+    A page or pane shows its answer within 1 s, and no page asks for a reload.
     Nothing moves that the reader
     didn't move.
     Motion lasts 100 to 300 ms, shows where a thing came from, and stops when the reader
@@ -196,7 +227,10 @@ medium's own checks in web.md or tui.md.
 - [ ] None, one, many, longest, missing, loading, and failed each rendered and read
 - [ ] No ids, keys, JSON, or markup source on screen
 - [ ] Every number has a reference and a link, and every id deep-links
-- [ ] Nothing overlaps, clips, or scrolls sideways at the narrowest size
+- [ ] Nothing overlaps, clips, or scrolls sideways at the narrowest size, and the
+    resize was confirmed by `innerWidth`
+- [ ] Each table's title-to-value gap measured, and no column split evenly
+- [ ] Load timed: first useful paint, each pane's main read, and no repeated reads
 - [ ] deslop.md's sweep done: no repeated labels, empty values, or box at every level
 - [ ] Keyboard path walked, and every repeated control names its object
 - [ ] Main story's click count written down

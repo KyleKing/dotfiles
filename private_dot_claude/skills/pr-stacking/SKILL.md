@@ -34,6 +34,7 @@ correct it.
 
 Produce a stack of at most 4 PRs, and fewer when a stage needs no review cycle of its
 own.
+Stack only a change past the limits in `coordinator/references/pr-size.md`.
 If the feature needs more than 4, say so and ask before proposing a longer stack.
 
 Default shape:

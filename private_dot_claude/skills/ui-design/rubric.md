@@ -96,6 +96,10 @@ Count the reversals and the jumps across a wide gap.
     The questionnaire configuration page put an app nav, a questionnaire list, and a
     section rail side by side under a tab strip, three vertical panels to cross before
     the content
+- 2: A full-width table puts each row's values far from its title.
+    HQ's alarm table set "Firing" 900 px right of the alarm's name, and the next table
+    on the screen started State 220 px further left
+    ([tables.md](tables.md))
 - 3: One main path with one or two breaks: a summary value floated across the page
     from its label, or the primary button in a far corner away from the inputs
 - 5: One direction through the task. Labels share a column, values share the next, and
@@ -339,6 +343,8 @@ Does each action have one control, and does each element always open the same pl
     An alerts table opened an alert on some rows and an investigation on others
 - 3: One duplicate (a header action beside the empty state's button), or an element
     that opens a different place than on its sibling pages.
+    The same gesture doing different things is here too: HQ's alarm pane closed on one
+    Esc, and its thread pane needed two and dropped focus to the page body.
     A label that misstates its own destination is C3, not F2
 - 5: One control per action, next to its object.
     An element opens the same place
@@ -368,7 +374,9 @@ did not move, and does each animation have a job?
 
 - 1: Content jumps under the cursor (HQ's alert pill loaded late and pushed the page
     down, and selecting a portal radio shifted the layout), nothing answers a press for
-    over a second, or decorative motion ignores reduced motion
+    over a second, or decorative motion ignores reduced motion.
+    HQ's alarm pane showed "Loading the alarm…" for 6 s, and opening the thread pane
+    scrolled the page off its heading
 - 3: Feedback arrives, but a spinner stands where a skeleton would hold the layout, or
     a transition drags past half a second
 - 5: A press answers within 100 ms and long work shows progress.
@@ -441,3 +449,4 @@ The target column is the question the bug should fail.
 | Date       | Pairs                              | Separation | Agreement                                    | Anchor changed                                                                                                                                                                                  |
 | ---------- | ---------------------------------- | ---------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | HQ UI audit, two graders, no pairs | not run    | 1 to 2 points apart on several before scores | R2 (collision is 1, 2 added), W2 (2 and 5 for all-rows-wait), C1 (mixed pages), F1 (2 and 4), ST3 and F2 (ownership), plus owner list, evidence tiers, shared-question means, missing-data note |
+| 2026-12-21 | HQ UI audit, one grader, live prod | not run    | not run                                      | R1 (2 for full-width tables), I2 (6 s pane, scroll on open), F2 (Esc differs per pane)                                                                                                          |

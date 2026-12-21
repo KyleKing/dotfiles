@@ -134,7 +134,8 @@ preview check is a second agent's job after the push.
 1. Candidates are `status.py` entries with merge state CLEAN (or UNSTABLE with only known
     noise), review decision APPROVED, and no open threads or checkboxes.
     Confirm with `~/.config/my_config/ai-cr-review.py status --pr <n>` from a checkout of
-    that repo, always with `--pr`
+    that repo, always with `--pr`, and confirm the `SKILL.md` checklist "Before any merge or
+    enqueue"
 1. Merge per the profile in `SKILL.md`, then confirm the PR joined with GraphQL
     `isInMergeQueue`.
     A stack merges as one unit: once every PR in it is ready, enqueue its top PR, never
@@ -185,7 +186,8 @@ Workers' questions come to the coordinator, never straight to the user.
 - When a PR blocks on the user, open it in Chrome in the same pause
 - Every answer is a tracked ask: write it to the board or state file at once, because
     free-text answers often add scope that otherwise lives only in the transcript
-- Unattended: never AskUserQuestion after pass 0.
+- Unattended (Kyle silent for two hours, even when pass 0 was attended): never
+    AskUserQuestion.
     `scripts/blockers.py set <pr> --file <md>` puts the question at the top of the PR body
     in the user's voice (the one sanctioned body edit).
     Keep working everything it does not block, read replies next pass, `clear` once

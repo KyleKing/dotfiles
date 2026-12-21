@@ -1,6 +1,8 @@
 # Unattended runs
 
-In an unattended run, a question that blocks a PR goes at the top of its description,
+Unattended means Kyle has not written in two hours (`coordinator`, "Attended or
+unattended"), including a run that began attended.
+A question that blocks a PR goes at the top of its description,
 in the user's voice as a short list of what is blocked and the decision needed:
 `${CLAUDE_SKILL_DIR}/scripts/blockers.py set <pr> --file <md>`.
 It replaces any earlier block and leaves the rest of the body untouched.

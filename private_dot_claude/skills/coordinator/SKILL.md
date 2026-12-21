@@ -15,6 +15,11 @@ Read it when the step it sits on comes up.
 
 ## Every turn ends with a full board
 
+1. Mode: Kyle is attended only if he wrote in the last two hours, so read the time of his
+    last message every turn.
+    Unattended, never call the question tool: `tk ask`, and log it (see "Attended or
+    unattended").
+    A call made while he was away blocked the session for 8 hours (Dec 20)
 1. Read the board from `~/Developer/coverbasedev` (project prefix `cove`): `tk next` gives
     each open PR's one next action, the questions to ask Kyle, and the next new item.
     `tk status` has goals and open questions
@@ -24,7 +29,9 @@ Read it when the step it sits on comes up.
     [[no-new-lane-clones]]
 1. Fill every free lane by the policy below, and give each open question an owner or a
     dated reason it waits ([[match-agents-to-open-prs]])
-1. Report in a few lines: merged, in flight, blocked and why, next
+1. Answer every question Kyle typed since the last report first, with numbers and a named
+    owner (nobody answered "why are there 41 open PRs", Dec 20).
+    Then report in a few lines: merged, in flight, blocked and why, next
 
 Waiting is a background process that re-invokes you, never the end of the turn:
 `sleep 600` between merge passes, or `~/.config/my_config/ai-pr-wait.py owner/repo#N`.
@@ -37,6 +44,10 @@ steps, and customer problems nobody owns.
 A free lane takes the most important ready item, with a little round robin so no stream
 starves.
 
+- A list from Kyle that ends in a condition ("DEV-13231 ...
+    and DEV-13190 IF ASSIGNED TO
+    me") applies the condition to the last item only.
+    State your parse of the scope in the first line of the next report
 - Subagents do the work in every stream. One that needs Kyle returns the question and
     stops; ask it, then start a fresh agent with the answer
 - A manual step works the same way: an agent prepares it (link, values, command, what
@@ -96,7 +107,28 @@ Schedule each at an off-minute, because a session-only cron fires late, up to ha
 period, and only when the session is idle.
 Channel ids and per-signal detail: [references/watch-list.md](references/watch-list.md).
 
-Every 10 minutes, with cheap calls done yourself:
+### Token budget
+
+The overnight run of Dec 20 to 21 spent most of Kyle's weekly tokens on polling.
+Every coordinator turn re-reads the whole context, so cost scales with turns, not with
+work.
+
+- Unattended, run the 10-minute pass every 30 minutes, and run the hourly sweeps every
+    3 hours.
+    When a pass finds nothing new, double the gap, up to 2 hours.
+    Any new alarm or Kyle message resets it
+- Scheduled checks that need no judgment (Slack reads, `tk next`, alarm lists) go to one
+    Haiku agent that returns only new items.
+    The coordinator reads that diff, never raw
+    channel dumps
+- Workers are Sonnet. Use Haiku for read-only lookups.
+    Use Opus only when Kyle asks
+- Cap each worker report at 20 lines. Never read a worker's transcript file
+- At most 4 workers at once, unattended or not.
+    A lane left idle costs less than a
+    worker with no clear brief
+
+Every 10 minutes (attended), with cheap calls done yourself:
 
 1. Alarm channels for prod, stage, and HQ, high and low urgency.
     A new ALARM or HQ Bot notice ("HQ has stopped on hq#N", "waiting for a person")
@@ -218,8 +250,6 @@ Check the split on tk at each hourly sweep.
     - A claim, write, or send survives a retry and a second worker
 - Before merging a UI PR, an agent that didn't write it checks one on-screen claim in the
     screenshot against prod (hq#5541's shot said "no fix tried" after irm#21982 merged)
-- One open PR per HQ subsystem: batch small fixes to the same files
-    (`codegen/run.py` changed in 18 PRs over Dec 17 and 18)
 - Two hard lines in every brief: workers never merge, and never dispatch, rerun, or
     cancel a prod deploy by hand.
     Workers push, report, and stop [[workers-stop-after-push]], with `HK=0` on every
@@ -263,7 +293,8 @@ Check the split on tk at each hourly sweep.
     rather than Chrome for a localhost page (each new port asks for a site grant)
     [[no-approval-prompts]]
 - Sonnet by default, Opus only for audits or design that need depth.
-    One or two medium-to-large PRs per lane [[fewer-larger-prs]]
+    Every brief names the size target and the batch rule in
+    [references/pr-size.md](references/pr-size.md) [[fewer-larger-prs]]
 - A lane changes hands only by handoff to a fresh agent with a short brief
 - Read each worker's report against its brief's invariant and the memories the brief
     names before relaying it, and send a bounded second pass on any gap (three of six
@@ -278,7 +309,6 @@ Check the split on tk at each hourly sweep.
     Two agents in irm-0-null tangled branches and a PR description on Dec 17.
     Run irm's `.agents/irm-pr.py comment --pr N <body>` (subcommands create, get, comment)
     only on the worker's own branch with an explicit PR number
-- Never queue a PR while a question about its scope is open with Kyle (irm#21970, Dec 17)
 - On a ticket or PR someone else owns, an agent comments only with verified evidence about
     that ticket's own scope (code read, logs, a decision Kyle made), short, and never
     reasoning from the title alone or proposing a plan the owner didn't ask for.
@@ -297,12 +327,13 @@ Check the split on tk at each hourly sweep.
     Which ones
     may merge is `hq-review-merge`'s call
 - An `hq-bot-merge` PR that `tk next` still says to queue is one HQ could not merge: read
-    its last comment, then queue it with `merge-async`
+    its last comment, then queue it as `hq-review-merge` says (Repo exceptions)
 - A PR whose behavior Kyle has since overruled stays out of the merge pass until the PR
     carrying his decision stacks on it, then both merge together (hq#5472 left tickets
     unassigned after he chose on-call routing)
-- The coordinator merges per `hq-review-merge`, and its `references/pass.md` covers
-    working a set of PRs to green in passes.
+- The coordinator merges per `hq-review-merge`, starting with its "Before any merge or
+    enqueue" checklist, and its `references/pass.md` covers working a set of PRs to green
+    in passes.
     After two consecutive failed deploys of a repo, stop merging there and make the
     pipeline the top item
 

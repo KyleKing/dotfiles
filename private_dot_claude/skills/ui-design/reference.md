@@ -60,7 +60,10 @@ points of equal weight" names the fix.
 
 ## Text and numbers
 
-- Prose runs 60 to 80 characters a line. Tables and charts take the full width
+- Prose runs 60 to 80 characters a line.
+    A table shrinks to its content, with the title column sized to its longest title (up to
+    45ch)
+    ([tables.md](tables.md))
 - Tabular numerals in tables and rows, right-aligned in their own column
 - A date is relative in the row ("2h ago") with the absolute value on hover, copied on
     click.

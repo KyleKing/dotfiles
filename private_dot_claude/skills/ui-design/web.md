@@ -21,6 +21,61 @@ technology, and the visual defaults that mark a generated web UI.
     No overshooting easing on a status dot
 - The focus ring is one token in the brand's palette, visible on every control
 
+## Panes, peeks, and Esc
+
+A side pane is one shared part, so the same gesture does the same thing on every page.
+HQ's alarm pane got these right and its thread pane got most of them wrong.
+
+- One Esc closes the top pane and returns focus to the link that opened it.
+    A first Esc that only moves focus into the pane is a bug
+- Back closes the pane, and the pane stack lives in the URL
+- Opening a pane never scrolls the page under it, so the heading and banner stay put
+- A pane has one close control and one title.
+    A pane inside a pane with its own close, its own Previous and Next, and a truncated
+    copy of the title is two parts doing one job
+- The pane's header draws at once from the row that opened it, with the body filling in
+    below, and never a bare "Loading…" for seconds
+- The width a list has beside an open pane is a supported width.
+    A pane that pushes the list under its compact breakpoint changes the row the reader
+    just clicked into a different layout
+- A click dismisses the hover peek. A peek left open covers the rows beside the pane
+- The pane titles its noun by name, never by its id
+
+## Load budget
+
+Measure, then judge.
+Read `performance.getEntriesByType('navigation' | 'paint' | 'resource')` in the page,
+and strip query strings before printing URLs.
+
+- First useful paint (the answer line and first rows) under 1 s, and a pane's header
+    under 100 ms from the click
+- The main read behind a page or pane answers within 1 s at p50.
+    Over 2 s is a finding, and a pane over 5 s is S1
+- One navigation reads each API once.
+    A second read of the same route after the page rewrites its own URL is a bug
+- A slower panel fills in its reserved space.
+    A page never asks the reader to reload it ("Reload in a few seconds to see them")
+- A region with no text and no "Loading…" is still loading.
+    Time first paint by when content appears, since a blank panel passes a check for
+    loading text (Dashboards sat blank for 10.2 s)
+- Time the first load after a release apart from warm loads.
+    A cold static file took 6.5 s and the page painted at 4.7 to 8.4 s, while a reload
+    painted at 0.2 s
+
+## Auditing a live page
+
+- Work in a tab you opened, and click only to navigate, open panes, sort, and filter
+- Confirm a resize took before claiming a narrow-width result: check `innerWidth`.
+    When the window won't resize and the app refuses framing, mark the narrow width as
+    not verified rather than guessing from the desktop
+- A fetch still pending is missing from `performance.getEntriesByType('resource')`.
+    Time a "Loading…" state by polling the DOM until its text goes
+- `resize_window` can report success without changing `innerWidth`, and a new tab can
+    open at a different viewport.
+    Check `innerWidth` in each tab and use whichever tab fits
+- Save each screenshot at a scale you can read on a phone, and name the file for the
+    issue it proves
+
 ## Keyboard and screen reader
 
 Check with the accessibility tree and real Tab presses.
@@ -37,6 +92,9 @@ Say so in the review when no real screen reader was used.
 - One `main` landmark, a label on every `nav` and `aside`, and a skip link when the
     content sits behind a long nav
 - Headings start at `h1`, and the `h1` names the job rather than repeating the brand
+- Count Tab presses from page load to the first content control.
+    Closed flyouts and menus keep their links out of the tab order (36 stops before the
+    first control is a finding)
 - A live region announces upload progress, "Saved", and errors
 - The current step of a stepper carries `aria-current="step"`
 - Shortcuts help a heavy user working through a long queue (`Y`, `U`, `J`).

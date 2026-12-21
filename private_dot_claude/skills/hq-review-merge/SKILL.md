@@ -36,11 +36,25 @@ On a `hq-bot-merge` PR, HQ does the re-merge (below).
 In hq, a merge-only push keeps its approval (`dismiss_stale_reviews_on_push` and
 `require_extra_approval_for_unattributed_changes` are both off).
 
-An approval can still carry open threads.
-Before landing a PR under three HQ rounds, run `ai-cr-review.py status --pr <n>` and
-action any open thread with `change-review-apply`.
 Record what HQ raised wrongly or missed as `hq_findings`
 (`change-review-apply/references/challenging-bot-findings.md` has the bar).
+
+## Before any merge or enqueue
+
+Every profile, admin merges included:
+
+1. CI is green and HQ reviewed the current diff
+1. `ai-cr-review.py status --pr <n>` shows no open thread, because an approval can still
+    carry one.
+    Action each with `change-review-apply`.
+    Only after three HQ rounds do open findings become fix-forward items
+1. No question to Kyle about the PR is open (`tk next`, a pending ask, an answer such as
+    "fix the host" that the PR does not yet reflect): hq#5658 merged before his answer
+1. The PR's test plan has no unrun gate (a stage check after deploy, a preview check, or
+    the previous batch's post-deploy check in a sequence of dependency batches): run it or
+    ask, since irm#22190 merged before its stage check
+1. Never `gh pr merge --auto`, because it fires on approval before HQ's threads land
+    (hq#5775 and #5776)
 
 ## Fix in the cloud or locally
 
@@ -106,10 +120,11 @@ Once the PR is green, reviewed, and its threads are answered, open it in Chrome
 (`open -a "Google Chrome" <url>`) and ask Kyle with AskUserQuestion; he merges or
 queues it.
 Batch these asks with any other open questions.
+Unattended (`references/unattended.md`), never call it.
 
 ### light
 
-Merge without asking once CI is green and HQ has reviewed the current diff once, with
+Merge without asking once the checklist above passes, with
 `gh pr merge --squash --match-head-commit <full sha>`.
 Workers never merge; the coordinating session does.
 
@@ -118,14 +133,15 @@ Workers never merge; the coordinating session does.
     why.
     Ask first only for a real security or data-loss finding, or a scope call
     that is Kyle's
-- After round 3 with approval still missing, admin-merge and report why
+- After round 3 with approval still missing, admin-merge and report why (threads still
+    follow the checklist)
 - HQ never approves a PR it opened (author `app/coverbase-hq-bot`), so Kyle's review
     stands
     in: question the premise and the implementation, run the change yourself, post findings
     with `change-review` (or fix locally with `change-review-apply` and push), iterate until
     HQ and you have nothing open, then `gh pr review N --approve` as Kyle and queue it.
     No other approver is needed
-- Open blocking findings at merge become fix-forward items on a follow-up PR
+- After round 3, open blocking findings become fix-forward items on a follow-up PR
 - Never propose a merge gate, a required override reason, or a ruleset change in
     response to a block.
     The person who merges owns the outcome, so improve HQ instead
@@ -146,6 +162,8 @@ Workers never merge; the coordinating session does.
     `.../merge-async/<uuid>` for `merged`.
     The admin bypass is the same endpoint with
     `-f merge_action=direct_merge -F bypass_rules=true`.
+    If it answers "Pull request head branch was modified" on an unchanged head, queue
+    with `gh pr merge <n> --merge --match-head-commit <full sha>` (queued hq, Dec 20).
     If it sits enqueued after one retry (the merge box says "Rebase stack"), merge in
     Chrome with "Merge without waiting for requirements (bypass rules)", after checking
     the commit message carries no attribution
