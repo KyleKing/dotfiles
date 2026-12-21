@@ -1,7 +1,6 @@
 # Terminal UIs and text charts
 
-Everything in SKILL.md holds in a terminal, including one reading path, which came from
-review rounds on taime-keeper's TUI.
+Everything in SKILL.md holds in a terminal.
 A terminal adds its own limits: one font size, a fixed cell grid, no hover, and colors
 the user's theme can shift.
 These rules cover only what those limits change.
@@ -51,8 +50,7 @@ Check frames with a width checker (aragonite `tui/framecheck`) before comparing 
 [deslop.md](deslop.md)'s sweep and copy rules hold unchanged.
 In a terminal the same defaults take these forms.
 
-- A border around every pane and every group inside it, the terminal's box at every
-    level.
+- A border around every pane and every group inside it.
     Split panes with one rule and group with blank rows
 - A color for every state with no word beside it, which a theme can remap to nothing
 - Emoji as status icons, which also break the cell grid (see Glyphs)

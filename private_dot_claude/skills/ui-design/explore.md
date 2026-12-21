@@ -1,12 +1,7 @@
 # Explore, grade, combine
 
-Don't build the first layout that comes to mind.
-Draw a few, grade them on one fixed rubric, and build the combination of what scored
-best.
-In NN/g's parallel design study, merging the best ideas of four parallel designs scored
-70% above the average of the four, against 56% for the single best one, and one more
-iteration on the merge reached 152%.
-
+Draw a few layouts, grade them on one fixed rubric, and build the combination of what
+scored best.
 Run the full process for a new page or flow, a redesign, a page that reads badly with no
 obvious fix, or a layout two people disagree on.
 For a fix to one screen, skip to step 3 and grade the before and the after on the
@@ -30,16 +25,13 @@ Limits: kit parts and tokens, the widest and narrowest sizes, keyboard, the repo
     the main one
 - Name one newcomer among the users: someone outside the project who should still know
     what they're looking at
-- Write how often each user comes back. A vendor who visits a few times a year needs
+- Write how often each user comes back. A visitor who comes a few times a year needs
     every screen to explain itself, and someone clearing 69 items in one sitting needs a
     list and keys
-- Draw with real data, read-only from prod or seeded to prod's shape.
-    HQ's first round of shell mockups used invented rows and did not survive about 130 PRs
-    a workday
+- Draw with real data, read-only from prod or seeded to prod's shape
 - When records can't be shown, read aggregates as counts: the median and 90th
     percentile size, the most common real values, and the junk real people type.
-    On the supplier portal the demo seed had 69 documents while the prod median was 3
-    and the 90th percentile 17, so the main screen had to work at 3.
+    Design the main screen for the median (3 documents), not the demo seed (69).
     Say where stage or seed data was too thin to use
 - Invented names are made up, never a real company or a real customer's subcontractor,
     and every sketch says which of its data is invented
@@ -53,8 +45,7 @@ reader decides in place".
 Spread them on purpose:
 
 - Basic: the plainest thing that could work, in existing kit parts.
-    A table, or one
-    column with a detail pane
+    A table, or one column with a detail pane
 - Conventional: what a well-known tool with the same job does (Linear, GitHub, Sentry, a
     lazygit-style TUI), adapted to this job
 - Novel: at least one that changes an axis below on purpose
@@ -78,9 +69,9 @@ Good sources, in rough order of how well they survive review:
 
 - The product's own parts: a story or component that already does part of the job,
     promoted from a corner to the main path
-- A tool the users already know for a similar job.
-    Tax software's interview and returning-filer flows, accounting software's bank
-    reconciliation, a code review's diff, a spreadsheet's frozen grid
+- A tool the users already know for a similar job (tax software's interview and
+    returning-filer flows, accounting software's bank reconciliation, a code review's
+    diff, a spreadsheet's frozen grid)
 - Something the user said about their readers or constraints
 - An assigned direction from outside your taste, such as Impeccable's `concept-seed`
     roll.
@@ -89,14 +80,6 @@ Good sources, in rough order of how well they survive review:
     departure board or a transit map.
     Record what you declined and what you kept, and label the assigned variant apart from
     your own pick so nobody reads it as your recommendation
-
-Past rounds are a starting set (links in [sources.md](sources.md)).
-HQ next drew an edition front page, heat lanes with a stacked pane, a span track on a
-time axis, and an as-of bar.
-The IRM navigation review drew a job rail, entity first, an inbox with a command bar,
-and an intent door.
-The downtime timeline drew a month strip, swimlanes, a budget burn, and an event
-drill-down, then combined the last two.
 
 Keep every variant at the same fidelity on the same data, because a polished favorite
 beside rough rivals wins on polish.
@@ -107,13 +90,11 @@ In a terminal the text mock is the spike: when the user can't pick between two, 
 both behind one key for a trial and name the issue that deletes the loser and its key.
 Render every variant at the widest and narrowest sizes ([web.md](web.md),
 [tui.md](tui.md)), in the hard states from the frame.
-Sweep each with [deslop.md](deslop.md) before grading, since a sketch picks up repeated
-buttons and progress bars as easily as a build does.
+Sweep each with [deslop.md](deslop.md) before grading.
 
 To take a direction further, draw its second screen, and make it the hard branch rather
 than the next happy step: the request too small to need the flow, the item with nothing
 to match, the question the AI couldn't answer.
-A flow that only shows its happy path hasn't been tested.
 
 ## 3. Grade each variant
 
@@ -121,9 +102,7 @@ A flow that only shows its happy path hasn't been tested.
     and a walk of the main story
 - Use a grader who didn't draw it: a subagent that gets the frame, the screenshots, and
     rubric.md, and never learns which variant the author prefers.
-    NN/g finds one evaluator's severity ratings too unreliable to trust and the mean of
-    three good enough, so a decision that is hard to undo gets three graders and the
-    median per question
+    A decision that is hard to undo gets three graders and the median per question
 - Count something alongside the scores: clicks for the main story, items per screen at
     the narrowest size, distinct left edges in the main column
 - Grade at the real sizes from the frame. A flow that fits the demo's extreme may be
@@ -134,13 +113,13 @@ A flow that only shows its happy path hasn't been tested.
 
 ## 4. Combine the winners
 
-First ask whether each strong variant is best at a different stage of the same visit.
-On the supplier portal, the assistant view won at bringing files in, the "already on
-file" queue at confirming matches, and the grid at filling gaps and reviewing.
-None of them was a rival, so the combination was a guided flow with one stage per
-variant, and a stage map that shows which variant serves which stage.
-Stages are kinds of work, so their count stays fixed as the data grows (four stages for
-one service or twelve), and a stage the data doesn't need is skipped.
+First ask whether each strong variant is best at a different stage of the same visit
+(an assistant view for bringing files in, an "already on file" queue for confirming
+matches, a grid for filling gaps and reviewing).
+If so, build a guided flow with one stage per variant and a stage map that shows which
+variant serves which stage.
+Stages are kinds of work, so their count stays fixed as the data grows, and a stage the
+data doesn't need is skipped.
 
 Otherwise merge traits:
 
@@ -150,7 +129,8 @@ Otherwise merge traits:
     when it keeps the base's reading path
 - Write the recipe as one line: "A's queue, C's row, D's fold"
 - Leave a trait behind when it needs its own structure.
-    A time axis doesn't graft onto a table
+    A time axis doesn't graft onto a
+    table
 
 ## 5. Re-grade
 
@@ -166,11 +146,10 @@ Otherwise merge traits:
 Put the frame, one screenshot per variant, the score table, the recipe, and each loser
 with why it lost where the decision gets reviewed: the PR description or the exploration
 artifact.
-For a redesign, show the current build beside every variant at the same size, list
-what already works and should be kept, and tie each variant's bullets to the finding
-ids it fixes, so the reader can check the claim against the audit.
-The table and the winner go on the first screen, since a decision buried under 1,200
-lines of research gets relitigated.
+For a redesign, show the current build beside every variant at the same size, list what
+already works and should be kept, and tie each variant's bullets to the finding ids it
+fixes.
+Put the table and the winner on the first screen.
 Say what is unverified: invented data, a single grader, a state nobody rendered.
 
 ```

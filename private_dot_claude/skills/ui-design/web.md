@@ -24,7 +24,6 @@ technology, and the visual defaults that mark a generated web UI.
 ## Panes, peeks, and Esc
 
 A side pane is one shared part, so the same gesture does the same thing on every page.
-HQ's alarm pane got these right and its thread pane got most of them wrong.
 
 - One Esc closes the top pane and returns focus to the link that opened it.
     A first Esc that only moves focus into the pane is a bug
@@ -57,10 +56,8 @@ and strip query strings before printing URLs.
     A page never asks the reader to reload it ("Reload in a few seconds to see them")
 - A region with no text and no "Loading…" is still loading.
     Time first paint by when content appears, since a blank panel passes a check for
-    loading text (Dashboards sat blank for 10.2 s)
-- Time the first load after a release apart from warm loads.
-    A cold static file took 6.5 s and the page painted at 4.7 to 8.4 s, while a reload
-    painted at 0.2 s
+    loading text
+- Time the first load after a release apart from warm loads
 
 ## Auditing a live page
 
@@ -83,11 +80,9 @@ Say so in the review when no real screen reader was used.
 
 - A repeated control names its object.
     Twenty-eight buttons all named "Upload" are heard as "Upload, button" 28 times.
-    Name
-    each one "Upload adverse action notice"
+    Name each one "Upload adverse action notice"
 - Keep counts out of the run-on link name.
-    "Requests5" and "Assigned to me0" come from a
-    badge with no separator.
+    "Requests5" and "Assigned to me0" come from a badge with no separator.
     Use an `aria-label` such as "Requests, 5 open"
 - One `main` landmark, a label on every `nav` and `aside`, and a skip link when the
     content sits behind a long nav
@@ -98,9 +93,8 @@ Say so in the review when no real screen reader was used.
 - A live region announces upload progress, "Saved", and errors
 - The current step of a stepper carries `aria-current="step"`
 - Shortcuts help a heavy user working through a long queue (`Y`, `U`, `J`).
-    An occasional
-    visitor needs none, though `/` for search helps someone who works across several
-    portals
+    An occasional visitor needs none, though `/` for search helps someone who works
+    across several portals
 
 ## Visual tells of a generated web UI
 
@@ -110,7 +104,7 @@ first.
 - Tracked-caps eyebrow labels above every block ("NEXT UP", "REQUEST DETAILS").
     A heading can carry itself
 - A box at every level: tinted shell, white page card, bordered card, bordered panel
-- Inter at three weights on a slate palette, the stock look of a generated dashboard.
+- Inter at three weights on a slate palette.
     Use the brand's faces when it has them
 - Hairline borders on every container and row, one radius, and one near-black for every
     kind of text
@@ -133,5 +127,4 @@ It reads markup and classes, so pair it with a read of the rendered page.
 - A lazy-loaded `iframe` screenshots blank until it is scrolled into view and given a
     moment to paint.
     Scroll the page through before capturing it
-- Screenshot every sketch after the last edit and look at each one before sharing.
-    A reviewer who can't see a variant can't grade it
+- Screenshot every sketch after the last edit and look at each one before sharing

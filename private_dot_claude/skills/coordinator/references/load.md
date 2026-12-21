@@ -1,12 +1,10 @@
 # Machine load and GitHub budget
 
-Check `uptime` against `sysctl -n hw.ncpu` and `memory_pressure -Q` before each
-dispatch,
-and cap concurrent local gates at what the laptop carries
-(`~/.claude/projects/-Users-kyleking-Developer-coverbasedev/memory/resource-pressure.md`).
-Never run a full local gate (`mise run ci`, a full irm suite), because three at once
-reached a load of 102.
-Targeted tests only, and tell every agent so.
+Before each dispatch, check `uptime` against `sysctl -n hw.ncpu` and
+`memory_pressure -Q`, and cap concurrent local gates at what the laptop carries
+(`~/.claude/projects/<project>/memory/resource-pressure.md`).
+Never run a full local gate (`mise run ci`, a full irm suite).
+Run targeted tests only, and tell every agent so.
 
 ## Triage high load
 
@@ -20,7 +18,7 @@ Targeted tests only, and tell every agent so.
     task ended.
     SIGTERM, then SIGKILL only if SIGTERM failed.
     Never touch another session's processes or Kyle's tools.
-    Put them on the board instead
+    Put them on the board
 1. Give every `Monitor` and `run_in_background` loop a count or deadline, because stopping
     a task does not always stop its children.
     At session end, clear the orphans you made

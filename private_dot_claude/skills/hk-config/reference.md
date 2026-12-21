@@ -6,50 +6,46 @@ The audit procedure and the two highest-frequency rules are in [SKILL.md](SKILL.
 
 ## Debugging and validating a config
 
-Before running steps for real, ask hk what it *would* do:
+Ask hk what it would do before running steps:
 
 ```sh
-# Which steps would run, and why each was included or skipped
 hk check --plan
-hk check --why              # same as --plan, plus the skip/include reason per step
+hk check --why              # --plan plus the skip/include reason per step
 hk check --why <step>       # focus on one step
-hk check --plan --json      # machine-readable plan, for scripting or diffing
+hk check --plan --json      # machine-readable plan
 ```
 
-`--why` implies `--plan` — neither one executes a step.
-Reasons include things like `filter_no_match` (glob/exclude/type didn't match any
-changed file), `disabled via HK_SKIP_STEPS`, or a failed `condition`.
-Use this instead of adding temporary `echo` debugging to a step's `check`/`fix` command.
+Neither flag executes a step.
+Reasons include `filter_no_match`, `disabled via HK_SKIP_STEPS`, and a failed
+`condition`.
+Use these instead of temporary `echo` debugging in a step.
 
 ### Timing and tracing
 
-- `--trace` (or `HK_TRACE=1` / `HK_TRACE=text`) prints a hierarchical span tree with
-    per-step timing to the console.
-- `HK_TRACE=json` (or `--trace --json`) emits newline-delimited JSON spans instead, for
-    feeding into other tooling.
+- `--trace` (or `HK_TRACE=1` / `HK_TRACE=text`) prints a span tree with per-step timing
+- `HK_TRACE=json` (or `--trace --json`) emits newline-delimited JSON spans
 - `HK_TIMING_JSON=/path/to/file.json` writes a summary report (total wall time, per-step
-    wall time with overlapping intervals merged, and which profiles each step ran under)
-    without the verbosity of `--trace`.
-- `HK_LOG=debug` / `HK_LOG=trace` (or `-v` / `-vv`) control general log verbosity,
-    independent of `--trace`; `HK_LOG_FILE` / `HK_LOG_FILE_LEVEL` redirect and re-level the
-    log file hk always writes to `~/.local/state/hk/hk.log`.
+    wall time, profiles each step ran under)
+- `HK_LOG=debug` / `HK_LOG=trace` (or `-v` / `-vv`) set log verbosity.
+    `HK_LOG_FILE` / `HK_LOG_FILE_LEVEL` redirect and re-level the log file at
+    `~/.local/state/hk/hk.log`
 
-Reach for `--plan`/`--why` when a step isn't running or isn't skipping when expected;
-reach for `--trace`/`HK_TIMING_JSON` when steps run but are slow.
+Use `--plan`/`--why` when a step does not run or skip as expected, and
+`--trace`/`HK_TIMING_JSON` when steps run slowly.
 
 ## Version pinning in detail
 
 `amends` and `import` must be the first members of the module and cannot interpolate.
-Hoisting a `local hk_version` above them to DRY the string is a hard evaluation error
-(`Keyword 'amends' is not allowed here`), and hk then fails to load the config:
+Hoisting a `local hk_version` above them is a hard evaluation error
+(`Keyword 'amends' is not allowed here`) and hk fails to load the config:
 
 ```pkl
-// WRONG — does not evaluate
+// WRONG
 local hk_version = "1.53.0"
 amends "package://github.com/jdx/hk/releases/download/v\(hk_version)/hk@\(hk_version)#/Config.pkl"
 ```
 
-Repeat the literal instead, and keep `min_hk_version` equal to it:
+Repeat the literal and keep `min_hk_version` equal to it:
 
 ```pkl
 amends "package://github.com/jdx/hk/releases/download/v1.53.0/hk@1.53.0#/Config.pkl"
@@ -58,31 +54,26 @@ import "package://github.com/jdx/hk/releases/download/v1.53.0/hk@1.53.0#/Builtin
 min_hk_version = "1.53.0"
 ```
 
-Three literals is the accepted cost. On upgrade, change all three together.
+On upgrade, change all three together.
 
 ## Staging in detail
 
-Since **1.33.0** (PR #632), a step with a `fix` command and no `stage` key defaults to
-`stage = "<JOB_FILES>"` — hk stages exactly the files that step processed.
-That is the correct behavior, so write nothing:
+Since 1.33.0, a step with a `fix` command and no `stage` key defaults to
+`stage = "<JOB_FILES>"`, so write nothing:
 
 ```pkl
 ["trailing-whitespace"] = Builtins.trailing_whitespace   // fixes are staged
 ```
 
-Two failure modes to fix during an audit:
+Fix during an audit:
 
-- **Pinned below 1.33.0 with fix-only steps and no `stage`.** The fixes are applied to the
-    working tree and never staged, so the commit records unfixed content.
-    Upgrading the pin repairs it. This is the usual cause of "the hook ran but my commit
-    still has the problem."
-- **Pinned at or above 1.33.0 with an explicit `stage` glob.** Redundant, and broader than
-    `<JOB_FILES>`: `stage = List("**/*.py")` stages unrelated `.py` files the step never
-    touched, pulling unreviewed work into the commit.
-    Drop the key.
+- Pinned below 1.33.0 with fix-only steps and no `stage`: fixes stay in the working tree
+    and the commit records unfixed content.
+    Upgrade the pin
+- Pinned at or above 1.33.0 with an explicit `stage` glob: drop the key, because
+    `stage = List("**/*.py")` stages unrelated files the step never touched
 
-Keep an explicit `stage` only when a fix writes files it was not given — a codegen step
-whose inputs and outputs differ:
+Keep an explicit `stage` only when a fix writes files it was not given:
 
 ```pkl
 ["regenerate-types"] {
@@ -93,15 +84,15 @@ whose inputs and outputs differ:
 }
 ```
 
-Related keys: hook-level `stage: Boolean` (default `true`, added 1.24.0) is the master
-on/off switch; `stage` in `hk.pkl` overrides it.
+Hook-level `stage: Boolean` (default `true`) is the master switch, and `stage` in
+`hk.pkl` overrides it.
 A `stage` without a `fix` is a validation error.
 
 ## Prefer builtins over hand-rolled shell steps
 
-Builtins carry a `check_diff`, so `check_first` (default `true`) skips the write
-entirely when a file is already clean — no write lock, no spurious mtime change.
-Hand-rolled fix-only steps cannot do this, which is why they get worked around with
+Builtins carry a `check_diff`, so `check_first` (default `true`) skips the write when a
+file is already clean.
+Hand-rolled fix-only steps cannot, so do not work around them with
 `check_first = false`.
 
 Migrate `pre-commit-hooks` shell-outs to their builtin:
@@ -119,8 +110,8 @@ Migrate `pre-commit-hooks` shell-outs to their builtin:
 | `pkl eval ... >/dev/null`   | `Builtins.pkl`, `Builtins.pkl_format` |
 | detect private keys         | `Builtins.detect_private_key`         |
 
-There are 140+ builtins; check `hk builtins` before writing a step by hand.
-Override with parenthesized amend rather than copying the definition:
+Check `hk builtins` (140+) before writing a step by hand.
+Override with parenthesized amend instead of copying the definition:
 
 ```pkl
 ["shellcheck"] = (Builtins.shellcheck) {
@@ -130,14 +121,12 @@ Override with parenthesized amend rather than copying the definition:
 ```
 
 When a builtin resolves the wrong binary (global `ruff` instead of the project's pinned
-one), override the command rather than abandoning the builtin — or set
-`prefix = "mise exec --"` / `"uv run"`.
+one), override the command or set `prefix = "mise exec --"` / `"uv run"`.
 
 ## Define steps once, spread into hooks
 
 Bind step mappings to `local` values and spread them.
-The four-hook shape below is the default; `check` and `fix` back the `hk check` /
-`hk fix` commands.
+Default to this four-hook shape (`check` and `fix` back `hk check` / `hk fix`):
 
 ```pkl
 local linters = new Mapping<String, Step> { /* ... */ }
@@ -156,8 +145,9 @@ hooks {
 }
 ```
 
-For repeated step shapes across directories, use a function; for shared `dir`, `prefix`,
-`shell`, or `exclude`, use a `Group`, which children inherit:
+For repeated step shapes across directories use a function.
+For shared `dir`, `prefix`, `shell`, or `exclude`, use a `Group`, which children
+inherit:
 
 ```pkl
 local function ruffStep(project: String) = new Step {
@@ -174,45 +164,35 @@ local python = new Mapping<String, Step> {
 }
 ```
 
-Keep step keys alphabetical within a mapping so additions stay reviewable.
+Keep step keys alphabetical within a mapping.
 
-## Other settings worth setting
+## Other settings
 
-- `stash = "git"` on `pre-commit` when `fix = true`, so unstaged work is not mixed into
-    fixes.
-    `"patch-file"` preserves untracked files; `"none"` (the default) is wrong for a fixing
-    hook.
+- `stash = "git"` on `pre-commit` when `fix = true`.
+    `"patch-file"` preserves untracked files.
+    Never use `"none"` (the default) for a fixing hook
 - `types = List("text")` instead of a hand-maintained extension glob for whitespace and
-    newline checks — it detects by extension, shebang, filename, and content.
-- `exclude` at config level for generated or vendored trees.
-- `batch = true` for per-file tools; `batch = false` for whole-project commands
-    (`tsc --noEmit`, `pyright`) so one commit does not spawn duplicate full runs.
+    newline checks
+- `exclude` at config level for generated or vendored trees
+- `batch = true` for per-file tools, `batch = false` for whole-project commands
+    (`tsc --noEmit`, `pyright`)
 - `depends` to order a formatter after its linter, or any step after a dependency-sync
-    step.
-- `check = null` marks a step fix-only; hk skips it in check mode.
-- Put slow whole-suite steps on `pre-push`, not `pre-commit`.
+    step
+- `check = null` marks a step fix-only, and hk skips it in check mode
+- Put slow whole-suite steps on `pre-push`, not `pre-commit`
 
 ## Merge commits
 
-A merge that `git merge` commits on its own does not run `pre-commit`.
-Git calls only
-`pre-merge-commit` for it, and does not fall back to `pre-commit` when that hook is
-missing.
-The fallback lives only in git's optional sample hook.
-([githooks](https://git-scm.com/docs/githooks#_pre_merge_commit))
-A conflicted merge finished with `git commit` is an ordinary commit and does run
+A merge that `git merge` commits on its own runs only `pre-merge-commit`, never
 `pre-commit`.
-
+A conflicted merge finished with `git commit` is an ordinary commit and runs
+`pre-commit`.
 Without a `pre-merge-commit` hook, a clean auto-merge skips every fixer.
-In coverbasedev/hq
-that left duplicated import blocks on three merges in one night, and CI caught them.
 
-Declare the hook with `fail_on_fix = true`.
-Git builds the merge's tree before
-`pre-merge-commit` runs, so a fix the hook stages never reaches that merge commit.
-Failing
-stops the merge with the fix staged, and `git commit --no-edit` finishes it, running
-`pre-commit` on the fixed tree:
+Declare the hook with `fail_on_fix = true`, because a fix staged by the hook never
+reaches that merge commit.
+Failing stops the merge with the fix staged, and `git commit --no-edit` finishes it and
+runs `pre-commit` on the fixed tree:
 
 ```pkl
 ["pre-merge-commit"] {
@@ -222,30 +202,26 @@ stops the merge with the fix staged, and `git commit --no-edit` finishes it, run
 }
 ```
 
-Run `hk install` again after adding it, because only installed hooks fire.
+Run `hk install` again after adding it.
 
-## Skip a hook for one command (e.g. a merge)
+## Skip a hook for one command
 
-To skip hk for one command without exporting the variable, scope `HK_SKIP_HOOK` to that
-invocation.
-For a clean auto-merge, name `pre-merge-commit`.
-For a conflicted merge finished
-with `git commit`, name `pre-commit`:
+Scope `HK_SKIP_HOOK` to the invocation.
+Name `pre-merge-commit` for a clean auto-merge, and `pre-commit` for a conflicted merge
+finished with `git commit`:
 
 ```sh
 HK_SKIP_HOOK=pre-merge-commit git merge --no-ff feature-branch
 ```
 
-Prefixing the variable keeps the skip local to that one command; a later plain
-`git commit` in the same shell still runs `pre-commit` normally.
-`skip_hooks` (config: `HK_SKIP_HOOK` / `HK_SKIP_HOOKS`, git config `hk.skipHook`, or
-`skip_hooks` in `.hkrc.pkl`) skips the entire hook and every step in it — for skipping
-one step instead, use `skip_steps` / `HK_SKIP_STEPS`.
+`skip_hooks` (`HK_SKIP_HOOK` / `HK_SKIP_HOOKS`, git config `hk.skipHook`, or
+`skip_hooks` in `.hkrc.pkl`) skips the whole hook.
+To skip one step, use `skip_steps` / `HK_SKIP_STEPS`.
 
 ## Writing a new config
 
 Start from the current release, builtins only, four hooks, no `stage` keys.
 Add project-specific steps after `hk check --all` passes on the base.
 
-Install with `hk install --mise` so hook execution resolves mise-managed tools.
-Escape hatches to mention in a header comment: `HK=0` and `git ... --no-verify`.
+Install with `hk install --mise` so hooks resolve mise-managed tools.
+Mention the escape hatches `HK=0` and `git ... --no-verify` in a header comment.

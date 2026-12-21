@@ -2,8 +2,7 @@
 
 A repo's own kit rules win where they exist.
 HQ: `DESIGN.md` → Compose the parts, the parts in `web/src/lib/kit/`, and the `/kit`
-page
-that renders every part in every state.
+page that renders every part in every state.
 irm: `dashboard/AGENTS.md` → Component and Table Reuse and Disclosure and Density, and
 the `frontend-placement`, `reuse-ui-table`, and `write-stories` skills.
 This file covers what a repo leaves out.
@@ -12,8 +11,7 @@ This file covers what a repo leaves out.
 
 - Search the kit before writing a part.
     A page composes parts and writes no CSS of its own: no page-local style, no inline
-    `style=`, no literal color.
-    HQ's tables became thirty by copying the nearest page
+    `style=`, no literal color
 - A new part is a change to the kit, with its stories, never a page-local style
 
 ## When to extract
@@ -39,17 +37,16 @@ This file covers what a repo leaves out.
     Parts use only the semantic tier, so a theme changes one file.
     Every color token has a dark value
 - When tokens leave the code (Figma, a second app), write them in the
-    [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) format, the stable
-    community report, with `{group.token}` aliases
+    [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) format with
+    `{group.token}` aliases
 
 ## Variants over copies
 
 - A difference that recurs is a variant: a prop with a closed set of values
     (`tone: neutral | warn | bad`, `density: compact | regular`).
     A copied file with one change is two parts that drift
-- Keep each variant set small, and have the part refuse what it doesn't support.
-    HQ's `SpanTrack` spec refuses a fourth state kind, a sixth mark, or a color the legend
-    doesn't name
+- Keep each variant set small, and have the part refuse what it doesn't support (a
+    fourth state kind, a sixth mark, a color the legend doesn't name)
 - The container's width picks the compact form, not the page, so one part serves a phone
     and a side pane
 

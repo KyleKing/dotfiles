@@ -1,74 +1,66 @@
 ---
 name: writing-voice
-description: The user's writing voice for prose they author (README and docs text, PR and commit descriptions, proposals, design docs, Slack and email messages, review comments). Use when drafting or rewriting any human-facing prose, when a draft reads like AI wrote it, or when relaying research output into a human-facing surface. CLAUDE.md carries the hard rules, and this carries how to sound like the user without converging on one template.
+description: The user's writing voice for prose they author (README and docs text, PR and commit descriptions, proposals, design docs, Slack and email messages, review comments). Use when drafting or rewriting human-facing prose, when a draft reads like AI wrote it, or when relaying research output into a human-facing surface. CLAUDE.md carries the hard rules, and this carries how to sound like the user.
 ---
 
 # Writing voice
 
 CLAUDE.md holds the floor: Orwell's six rules, the corrective-juxtaposition ban, and the
 mechanical rules.
-This skill is about the part rules cannot reach.
-A draft can pass every rule and still read as generated, because rules only say what to
-avoid, and a model that avoids the same things every time produces the same shape every
-time.
+This skill covers what rules cannot reach.
+A draft can pass every rule and still read as generated, because avoiding the same
+things every time produces the same shape every time.
 
 ## What this governs
 
 Prose the user authors: messages, replies, docs, and comments in their own words.
 
-Relaying your own research or analysis is different, because rewriting it to sound like
-the user misrepresents who wrote it.
-Write one framing sentence in their voice (why it is here, what the reader should do
-with it), then paste the analysis verbatim in a fenced block or a clearly attributed
-section.
+When relaying your own research or analysis, write one framing sentence in their voice
+(why it is here, what the reader should do with it), then paste the analysis verbatim in
+a fenced block or a clearly attributed section.
 The rules below govern their words, never the quoted block.
 
 A repo's own voice wins for its product copy and bot output (irm's `unslop`, a
 `DESIGN.md`, a team style guide).
-This skill is the user's personal voice.
 
 ## Imitate samples, then check rules
 
-Rules describe the voice, and samples carry it.
 Before drafting anything longer than a line, read two or three real passages of the same
 format, then write the new piece the way that writer would.
 
 - Use text the user wrote or rewrote by hand: the "After" passages under Review comments
     and Thread replies in [voice-examples.md](voice-examples.md), their own Slack messages
     (`from:me`), and review comments they posted.
-    Text that opens with `AI Summary:` or `_Bot investigation, validate before acting._` is
-    generated, so it never counts as a
-    sample
-- Take different samples each time, because the same three passages pull every draft
-    toward the same openings
+    Text that opens with `AI Summary:` or `_Bot investigation, validate before acting._`
+    is generated and never counts as a sample
+- Take different samples each time, so drafts don't converge on the same openings
 - Copy the moves, never the sentences: how they open, how much evidence they keep, where
     they hedge, how they ask
 
-What the samples show, in short: they open on the point or the problem and skip the
-setup.
-They credit other people's work by name.
-They keep the one number that proves a claim and drop the rest.
-They put a doubt in a short trailing aside or a check tag ("right?", "I think") rather
-than a hedge in front.
-They write longer, looser sentences than a model does, with "because" and "but" doing
-the joining.
+The samples show these moves:
+
+- Open on the point or the problem and skip the setup
+- Credit other people's work by name
+- Keep the one number that proves a claim and drop the rest
+- Put a doubt in a short trailing aside or a check tag ("right?", "I think") rather
+    than a hedge in front
+- Write longer, looser sentences than a model does, with "because" and "but" doing the
+    joining
 
 ## Vary the shape
 
-Generated prose gives itself away by doing the same thing every time: a bold header,
-three
-bullets, and a closing line about next steps.
-Pick the shape from the content and the reader:
+Pick the shape from the content and the reader, not from a template of a bold header,
+three bullets, and a closing line about next steps:
 
 - One point gets a sentence, and a reply to one question gets the answer and nothing else
 - Several unrelated points get bullets, and a chain of reasoning gets a paragraph
 - Headers belong to documents, not to messages
-- Start where this piece needs to start, so two drafts in a session should rarely open
-    the same way
+- Start where this piece needs to start, so two drafts in a session rarely open the same
+    way
 
-For anything the user will post under their name and that runs longer than a few lines,
+For anything the user will post under their name that runs longer than a few lines,
 offer two drafts in clearly different shapes (a short paragraph and a bullet list, or
-answer-first and context-first) rather than polishing one.
+answer-first and context-first).
 Never draft more than one version of a short reply.
 
 ## Check the draft, mechanically and then by ear
@@ -85,25 +77,21 @@ A hit means rewrite the sentence, never swap the word.
 A clean run proves nothing about voice.
 
 Then read the draft aloud as if telling a colleague on a call.
-If you would never say it, or would need to explain it afterwards, rewrite it.
+If you would never say it, rewrite it.
 
-When judging whether a draft sounds like the user, compare rather than score.
+To judge whether a draft sounds like the user, compare rather than score.
 Put it beside a real sample of the same format and ask which reads as the user's, or
 check yes/no questions one at a time ("does it open on the point?", "is every number one
 the reader needs?").
-A 1-to-10 "how AI does this sound" score clusters in the middle and tells you nothing.
-Background on why:
-`~/Developer/coverbasedev/ai-output/2026-12-10-llm-judging-methods.md`.
+Never use a 1-to-10 "how AI does this sound" score.
 
 ## Hollow is slop too
 
-Slop fails two ways.
 Inflated prose reaches for marketing words, metaphors, and flourish, and the checker
 catches most of it.
 Hollow prose is plain and says nothing ("everything in one place" names a feeling about
-a
-page instead of what it shows), and no checker catches it.
-Only saying something fixes hollow prose, so write toward the fact first.
+a page instead of what it shows), and no checker catches it.
+Write toward the fact first.
 
 Signs of hollow prose: a sentence that could sit unchanged in another doc, a vague link
 word ("associated with") where the relation is known, a sentence under a heading that
@@ -119,12 +107,8 @@ Never invent the number.
 When a draft reads wrong, name the exact reason it failed (which rule, which move) and
 hold that reason for the rest of the session.
 "Opened with 'it's not just X'" is a reason, and "sounds like AI" is not.
-Banning words one at a time never converges, because the model finds a new tic each
-session.
 
 ## Replying in a thread (Slack, feedback on someone's write-up)
-
-The user rewrites these drafts more than any other format, and always the same way:
 
 - One finding per bullet, in one to three sentences, with no bold topic headers
 - Credit the reader's work inside the finding it supports ("your fix cut it by more than
@@ -152,13 +136,11 @@ The `change-review` skill has the rest.
 
 ## Proposals and longer docs
 
-Problem first, then the options considered, then the decision, so the reader reaches the
-conclusion with you.
+Problem first, then the options considered, then the decision.
 Trim to what the decision needs and link the rest.
 Keep at most one or two collapsed `<details>` sections, and tables under about 120
 characters wide with detail in prose.
 Name concepts with common terms (responsibility, contract, extension point) rather than
 coined metaphors.
-For an abstraction, show thin pseudo-code of current and target so the change is
-concrete.
+For an abstraction, show thin pseudo-code of current and target.
 For diagrams, load the `mermaid-diagrams` skill.

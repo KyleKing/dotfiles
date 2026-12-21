@@ -102,7 +102,7 @@ def person_activity(org: str, login: str, since: str, now: datetime) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--org', default='coverbasedev')
+    parser.add_argument('--org', required=True)
     parser.add_argument('--since', required=True, help='YYYY-MM-DD, the Monday goals were set')
     parser.add_argument('--out', required=True, help='path for github.json')
     parser.add_argument('logins', nargs='+')

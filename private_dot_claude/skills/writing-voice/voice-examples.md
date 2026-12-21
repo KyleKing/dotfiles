@@ -9,15 +9,9 @@ failing the same way.
 
 ## The six rules, applied
 
-Same sentence before and after the rules:
-
 - Before: "Comprehensive error handling has been implemented across all API endpoints to
     ensure robust and reliable performance."
 - After: "We added error handling to every API endpoint."
-
-What changed: "comprehensive", "robust", "reliable", and "ensure" are gone (rule 2, rule
-5), the passive turned active (rule 4), and 16 words dropped to 8 (rule 3).
-Same facts.
 
 More pairs:
 
@@ -33,49 +27,38 @@ More pairs:
 
 ## The tic catalog
 
-Words and shapes to cut on sight. Presence of one is a signal to rewrite the sentence,
-not to swap the single word.
+Cut these on sight. One hit means rewrite the sentence, not swap the word.
 
-- Achievement / marketing: comprehensive, robust, seamless, powerful, cutting-edge,
+- Achievement and marketing: comprehensive, robust, seamless, powerful, cutting-edge,
     best-in-class, effortless, elegant, delightful, leverage, utilize, facilitate, enable,
     ensure, unlock, streamline
-- Session-report slop: "Successfully", "Perfect!", "Great!", emoji checkmarks (✅), "I've
-    gone ahead and", walls of bullets where three sentences would do
+- Session-report slop: "Successfully", "Perfect!", "Great!", emoji checkmarks, "I've gone
+    ahead and", walls of bullets where three sentences would do
 - Throat-clearing openers: "It's worth noting that", "It should be mentioned that", "In
     today's fast-paced world", "At its core", "Simply put"
 - Hedge-stacking: "may potentially", "could possibly", "somewhat generally"
 - Filler intensifiers: "very", "really", "quite", "extremely", "incredibly"
 - Borrowed-vivid verbs: "land"/"lands"/"landed", "paint"/"paints", "reach for", "dive
     into", "unpack", "tee up", "spin up".
-    These read as conversational-AI register rather than Kyle's, and each has a plain
-    replacement: a value *is returned* or *comes back*, a step *renders* or *shows* an icon,
-    you *use* a tool, you *read* a file, you *explain* a design, you *set up* a stack.
-    Exception: "wire up" / "wired up" is Kyle's own usage (AGENTS.md, workflow comments) and
-    stays.
-
-The verb bans govern drafts written for Kyle, not his existing prose.
-Do not rewrite a doc he already wrote to remove them.
-
+    Each has a plain replacement: a value *is returned* or *comes back*, a step *renders*
+    or *shows* an icon, you *use* a tool, you *read* a file, you *explain* a design, you
+    *set up* a stack.
+    "Wire up" / "wired up" is the user's own usage and stays.
+    The verb bans govern drafts written for the user, never prose they already wrote
 - Unnamed-scope qualifiers: "too", "also", "as well" tacked onto a claim without saying
     what else is in scope.
     Bad: "Might be worth adding it there too."
     Good: "Might be worth adding it to the compose-file list, since that's the other place
     someone would look for it."
-    Name the other item or audience instead of gesturing at it.
 - Evidence recitation: quoting timestamps, counts, and source text into a comment as
     though building a case the reader will contest.
-    The reader can open the row. Name the thing and the doubt, keep the one number that
-    prompted it, and cut the rest.
+    Name the thing and the doubt, keep the one number that prompted it, and cut the rest
 - Inferred-consequence clauses: closing on what the reader will feel or do about the
-    finding ("anyone working the ledger will stop here", "this is the kind of row someone
-    will re-check").
-    The reader got there before you wrote it.
-    End on the ask.
+    finding ("anyone working the ledger will stop here").
+    End on the ask
 - Open questions with no proposed answer: ending on a bare "should we do X?"
-    or "is this the right call?" leaves the reader to invent the alternative and reads as
-    reflexive hedging rather than a real ask.
     State the lean, then ask for confirmation: not "should we reconcile these two docs?"
-    but "I'd point the other doc at this one — does that hold, or is there a reason to keep
+    but "I'd point the other doc at this one, does that hold, or is there a reason to keep
     them separate?"
 
 ### Corrective juxtaposition (the worst one)
@@ -83,20 +66,19 @@ Do not rewrite a doc he already wrote to remove them.
 The "not X, but Y" family. State Y directly.
 
 - Bad: "This isn't just a linter, it's a whole workflow."
-    → Good: "This is a workflow." (or, if the linter framing matters: "This started as a
-    linter.
-    It now runs the full commit workflow.")
+    → Good: "This is a workflow." (or: "This started as a linter.
+    It now runs the full
+    commit workflow.")
 - Bad: "It's not about speed, it's about correctness."
     → Good: "It optimizes for correctness over speed."
 - Bad: "We didn't just fix the bug, we rethought the abstraction."
-    → Good: "We reworked the abstraction; the bug is gone as a result."
+    → Good: "We reworked the abstraction, and the bug is gone as a result."
 
-The tell is the rhetorical setup: naming a thing only to negate it.
 If the contrast carries real information, give X and Y their own plain sentences.
 
 ## Rewrite recipes
 
-Prompts to run against existing text. Each keeps facts, numbers, and names unchanged.
+Each keeps facts, numbers, and names unchanged.
 
 ### Existing README / docs / post
 
@@ -126,23 +108,17 @@ Prompts to run against existing text. Each keeps facts, numbers, and names uncha
 
 ### Review comments
 
-The shortest format, and the one that drifts back to an assistant register fastest.
 Open with the problem in plain words, not with a finding.
 Propose the fix as "maybe we could" or a question carrying a lean.
-Vary the shape across a batch so a review does not read as a template.
+Vary the shape across a batch.
+Cut what the author can see for themselves; keep what they cannot (a ticket's current
+status, a duplicate someone else filed, a merge date the author has not checked).
 
-Length is not the rule, and cutting to a sentence budget is the wrong instinct.
-Cut what the author can see for themselves; keep what they cannot.
-A comment that carries a ticket's current status, a duplicate someone else filed, or a
-merge date the author has not checked earns every line it takes.
-A comment retelling the thread the author wrote does not.
-
-Two register habits worth copying.
 Conversational check tags ("right?", "either", "I think") invite correction inside the
-sentence instead of hedging in front of it.
+sentence.
 A doubt that survives goes in a trailing parenthetical ("(unless there is more to
 address here?)")
-rather than qualifying the claim before it lands.
+rather than qualifying the claim before it.
 
 > Rewrite this review comment. Open with the problem, not the finding.
 > Replace any retelling of a source with a link to the exact place in it.
@@ -165,21 +141,19 @@ After:
 > The linked fix also merged three weeks earlier, so the line about a fix not landing
 > looks wrong (unless there is more to address here?).
 
-What the first one broke: a spatial metaphor for a plain fact ("sits exactly on the
-qualifier", "reads like"), a semicolon joining independent clauses, three sentences
-retelling evidence the reader can open, and a closing clause about what the reader will
-do.
-What it missed: the second, checkable error sitting in the same cell.
+The first one used a spatial metaphor for a plain fact, joined clauses with a semicolon,
+retold evidence the reader can open, and closed on what the reader will do.
+It also missed the second, checkable error in the same cell.
 
 ### Thread replies
 
-Before, the draft for a reply to a teammate's incident write-up:
+Before, a reply to a teammate's incident write-up:
 
-> *The jit pins started Monday, and #21121 held.* Prod's first `set_config` pin was at
+> *The jit pins started Monday, and the fix held.* Prod's first `set_config` pin was at
 > 11:53 AM PT Mon Dec 7, 34 minutes before the first alarm, and stage started at 11:57.
 > New connections stayed flat while prepared-statement pins rose 17×.
-> stage-eu started at
-> 3:00 PM PT Tue Dec 8 on images it had run unchanged since Dec 4, with no deploy.
+> stage-eu started at 3:00 PM PT Tue Dec 8 on images it had run unchanged since Dec 4,
+> with no deploy.
 > My best guess is an RDS Proxy change on AWS's side.
 > Nothing public confirms it.
 > Since the fix: one `set_config` pin in 8.7 hours on Wednesday, prepared-statement pins
@@ -193,9 +167,9 @@ After, as the user posted it:
 > haven't found any public corroboration.
 > I confirmed that your fix has a >95% reduction for US (not yet in the EU region)!
 
-What the first one broke: a bold header that makes a reply read as a report, five
-supporting facts where one ("different times, no code change") carries the argument, and
-the reader's fix reported as a measurement instead of credited to them.
+The first one opened with a bold header that makes a reply read as a report, gave five
+supporting facts where one ("different times, no code change") carries the argument,
+and reported the reader's fix as a measurement instead of crediting them.
 
 Before, on a source of oversized statements:
 
@@ -211,9 +185,8 @@ After:
 > [...] But those should all be addressed by your psycopg 3
 > upgrade and the tickets can be marked duplicated/resolved-by that upgrade
 
-What the first one broke: "so its caller stopped" states a cause the count cannot show,
-and "I'd fold" makes the reader's ticket the writer's decision.
-
-The same reply also dropped a full paragraph estimating an upgrade's downtime (it
-belonged to the meeting the thread was preparing for) and a line about which tickets
-already covered an alarm (process, not a finding).
+The first one stated a cause the count cannot show ("so its caller stopped"), and "I'd
+fold" made the reader's ticket the writer's decision.
+The user also dropped a paragraph estimating an upgrade's downtime (it belonged to the
+meeting the thread was preparing for) and a line about which tickets already covered an
+alarm (process, not a finding).

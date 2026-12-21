@@ -1,4 +1,4 @@
-# Auditing HQ during a pass run (Coverbase repos)
+# Auditing HQ during a pass run
 
 The run audits HQ and lands fixes in idle time between passes.
 
@@ -20,8 +20,7 @@ Cover:
     instead of local lanes
 
 Fold in each worker's `hq_findings`
-(`change-review-apply/references/challenging-bot-findings.md`
-says what they record).
+(`change-review-apply/references/challenging-bot-findings.md` says what they record).
 Treat a PR closed for an unproven premise as an eval case, since HQ should have
 recommended the close itself.
 Spot-check peers' PRs before auditing them in depth.

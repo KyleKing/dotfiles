@@ -29,3 +29,6 @@ dot_config/mise/rust-toolchain.md
 .stylua.toml
 selene.toml
 vim.toml
+
+# Local-only: Slack channel IDs and alarm routing
+.claude/skills/coordinator/references/watch-list.md

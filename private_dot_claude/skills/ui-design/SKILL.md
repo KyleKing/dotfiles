@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: Lay out, compare, and review web pages and terminal UIs so the eye follows one path to one focal point. Use when designing, reviewing, or fixing any UI (page, dashboard, form, TUI, text chart), choosing between layouts, grading a screen on the rubric, removing the tells that make a screen or its copy look AI-generated, or building shared components and their empty, loading, error, and overflow states.
+description: Lay out, compare, and review web pages and terminal UIs so the eye follows one path to one focal point. Use when designing, reviewing, or fixing any UI (page, dashboard, form, TUI, text chart), choosing between layouts, grading a screen on the rubric, removing AI-generated tells from a screen or its copy, or building shared components and their states.
 ---
 
 # UI design: where the eye goes
@@ -15,23 +15,22 @@ This file covers the common case. One hop away:
 - [explore.md](explore.md): sketch three to five layouts, grade them, and combine the
     best.
     Read it for a new page, a redesign, or a layout people disagree on
-- [rubric.md](rubric.md): the 18 graded questions, anchored on real triage bugs, which
-    ones need a click or a live page, and how to calibrate them.
-    Read it whenever you
-    score a screen or compare variants
+- [rubric.md](rubric.md): the 18 graded questions, which ones need a click or a live
+    page, and how to calibrate them.
+    Read it whenever you score a screen or compare variants
 - [components.md](components.md): when to extract a part, tokens, variants, and one part
     rendering every state.
     Read it before writing a component or any page-local style
 - [deslop.md](deslop.md): the defaults that make a screen read as generated, and the
     copy rules that replace them.
-    Read it when a screen "looks AI-made", before sharing
-    mocks, and when writing product copy
+    Read it when a screen "looks AI-made", before sharing mocks, and when writing
+    product copy
 - [tables.md](tables.md): table width, column priority, and folding.
     Read it before building or reviewing any table or list with columns
 - [reference.md](reference.md): the vocabulary, page shapes for tools (including guided
     flows and match-and-confirm), and the detail rules for numbers, evidence, charts,
     and feeds
-- [sources.md](sources.md): the citations
+- [sources.md](sources.md): the references
 
 The rules here hold in any medium. What a medium adds lives one hop away, and each file
 names its sizes, its visual tells, and its keyboard rules:
@@ -63,8 +62,7 @@ Write these answers down before touching code.
     Interleaved, the reader scrolls to find the input
 1. Push the states: none, one, and many records, the longest real value, a missing
     value, a failure, and the narrowest supported size.
-    Most triage bugs live here, not
-    in the happy path
+    Most bugs live here, not in the happy path
 1. Count the repeats. A string, icon, or button on every row, or a box at every level,
     is a default nobody chose ([deslop.md](deslop.md))
 

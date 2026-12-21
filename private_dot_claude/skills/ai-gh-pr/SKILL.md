@@ -10,25 +10,25 @@ Every PR create, retitle, and summary goes through `~/.config/my_config/ai-gh-pr
 A repo with its own PR-writeup script or skill wins over this one.
 
 `create <title>` opens the PR (`--draft` opens it as a draft, `--base <branch>` targets
-a stack level), `title <title>` retitles it, `get` prints the current summary, and
+a
+stack level), `title <title>` retitles it, `get` prints the current summary, and
 `describe <body>` replaces it, moving a legacy `AI Summary:` comment into the
 description.
-The summary lives in the description so reviewers skip the scroll, and this overrides
-any skill that edits PR bodies another way.
+The summary lives in the description, which overrides any skill that edits PR bodies
+another way.
 
 Run `describe` right after `create`, unconditionally, unless the user says to skip it
-for that PR.
+for
+that PR.
 Pass a long body as `describe @<scratchpad>/<lane>-<pr>/body.md --pr N`, with the file
-under a directory named
-for your lane and PR: the scratchpad is shared across sessions, and a shared `body.md`
-put hq#5538's text on hq#5536.
+under a directory named for your lane and PR, because the scratchpad is shared across
+sessions.
 Run it again whenever a push changes what the summary claims.
 When the scope changes, retitle as well, since the title becomes the squash-merge
 subject.
 
 Link the ticket the PR works on in the summary when there is one.
-A ticket in the title follows the repo's convention, because Linear links a PR from an
-issue id in its branch, title, or description.
+A ticket in the title follows the repo's convention.
 Where the PR tool places the id itself, let it.
 
 ## Write for the reviewer who stops early
@@ -56,11 +56,11 @@ reaches, and proof a claim rests on (the failing log line or stack trace, a befo
 latency or cost number, the script you ran and what it printed, security or performance
 scenarios you tried, what a production dashboard says now).
 Leave out a walk through the files, a restatement of the code, and the fact that tests
-or lint passed.
-A file-by-file explanation belongs in line-level review comments, if anywhere.
+or
+lint passed.
 
 Before writing, read the ticket and its comments, the Slack or support thread, and
-related PRs, so Context quotes the source instead of guessing.
+related PRs, so Context quotes the source.
 With none, write "found while doing X".
 
 ## Shape
@@ -107,15 +107,14 @@ Screenshots: reference each file by local path with the label as alt text, then 
 Run `get` afterward to confirm each URL landed.
 Never link an image hosted elsewhere.
 Upload the same files to the Linear issue the PR implements (named in the title or
-branch):
-one file at a time, `prepare_attachment_upload`, a curl PUT with the signed headers
-verbatim
-(the URL expires in 60s), then `create_attachment_from_upload`, and embed them in a
-comment.
+branch): one file at a time, `prepare_attachment_upload`, a curl PUT with the signed
+headers verbatim (the URL expires in 60s), then `create_attachment_from_upload`, and
+embed them in a comment.
 
 ## Updating
 
 `describe` replaces the whole summary, so run `get` first and edit what it returns.
 Describe the PR as it stands: rewrite a claim a push invalidated, drop a stale
-screenshot or a settled box, and never add a "Round 2" section.
+screenshot
+or a settled box, and never add a "Round 2" section.
 Do not edit the script-added SHA and subject line.

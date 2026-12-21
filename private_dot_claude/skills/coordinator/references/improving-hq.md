@@ -1,9 +1,7 @@
 # Improving HQ
 
-HQ builds, triages, and reviews on its own, so each of its misses is worth more as a fix
-to HQ than as one corrected PR.
-`[[name]]` is a memory in
-`~/.claude/projects/-Users-kyleking-Developer-coverbasedev/memory/name.md`.
+Fix each HQ miss as a fix to HQ, not as one corrected PR.
+`[[name]]` is a memory at `~/.claude/projects/<project>/memory/name.md`.
 
 ## Fix the class
 
@@ -36,8 +34,7 @@ to HQ than as one corrected PR.
 ## Grade the tickets HQ files
 
 HQ files Linear tickets from post-deploy QA, alarm triage, and security sweeps.
-Each one gets a local investigation that does not start from HQ's conclusion, then a
-grade against what the investigation found:
+Investigate each locally without starting from HQ's conclusion, then grade it:
 
 - Real or false positive, and if false, which signal fooled it (a flaky locator, a test
     identity missing a grant, a check that fires on zero counts)
