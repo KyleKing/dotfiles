@@ -276,7 +276,8 @@ Check the split on tk at each hourly sweep.
     because agents share one scratchpad and a fixed name gets overwritten by a sibling
 - Name the lane in every brief and never let a worker pick "a free lane".
     Two agents in irm-0-null tangled branches and a PR description on Dec 17.
-    Run irm's `.agents/irm-pr.py` only on the worker's own branch with an explicit `--pr`
+    Run irm's `.agents/irm-pr.py comment --pr N <body>` (subcommands create, get, comment)
+    only on the worker's own branch with an explicit PR number
 - Never queue a PR while a question about its scope is open with Kyle (irm#21970, Dec 17)
 - On a ticket or PR someone else owns, an agent comments only with verified evidence about
     that ticket's own scope (code read, logs, a decision Kyle made), short, and never

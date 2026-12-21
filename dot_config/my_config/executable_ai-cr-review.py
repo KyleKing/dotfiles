@@ -41,6 +41,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import tomllib
 
 SKIP_VERDICTS = ('answered', 'noted', 'policy', 'stale', 'wrong')
@@ -550,6 +551,14 @@ def require_pushed(number: int, branch: str) -> None:
     head = run('gh', 'pr', 'view', str(number), '--json', 'headRefOid', '--jq', '.headRefOid')
     if local == head:
         return
+    remote = run('git', 'ls-remote', 'origin', f"refs/heads/{branch}").split('\t')[0]
+    for _ in range(6) if remote == local else ():
+        time.sleep(5)
+        head = run('gh', 'pr', 'view', str(number), '--json', 'headRefOid', '--jq', '.headRefOid')
+        if local == head:
+            return
+    if remote == local:
+        sys.exit(f"#{number}'s head is still {head[:10]} 30s after {branch} reached origin at {local[:10]}; GitHub has not synced the PR. Retry, or push an empty commit to resync.")
     if subprocess.run(['git', 'cat-file', '-e', f"{head}^{{commit}}"], capture_output=True).returncode:
         run('git', 'fetch', '--quiet', 'origin', head)
     ancestor = subprocess.run(['git', 'merge-base', '--is-ancestor', local, head], capture_output=True, text=True)
