@@ -71,6 +71,26 @@ Try in this order.
     It photographs the whole screen, so a macOS screen-recording prompt can overlay the
     shot and only the user can clear it
 
+## Annotating
+
+Draw callouts with [annotate.py](annotate.py), not by hand, so every image matches:
+
+```bash
+uv run annotate.py in.png out.png '1:34,116,1094,139' '3:102,383,335,405:l:optional'
+```
+
+- Give each box tight around the element and its label.
+    The script adds the margin, so an
+    outline never touches text
+- Number the marks to match the written steps, with one number per step across images
+- Use the script's one accent for every mark.
+    Do not pick a color per image or per step
+- Badges sit in the outer margin, never on top of content.
+    A leader line that would cross
+    a label means the box should start before that label
+- Crop to what the step needs, then read the output image and fix any overlap before
+    showing it
+
 ## Dark mode
 
 Check how the app themes before toggling.

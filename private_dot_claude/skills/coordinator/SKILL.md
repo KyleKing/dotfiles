@@ -243,9 +243,6 @@ Check the split on tk at each hourly sweep.
     with `status` before saying a deploy is done
 - A brief stacked on another open PR names the new branch and forbids pushing to the
     parent's head
-- While the screen is locked, `user-*` AWS profiles and `dev:prod` fail
-    [[creds-refusal-means-screen-locked]], so UI briefs say: push the code, mark shots
-    pending, and add the retake to the morning list
 - Read each report's "unverified" list before recording its PR.
     When it says the fix may not move the measured symptom, send the worker back on the
     same branch before HQ spends a round
