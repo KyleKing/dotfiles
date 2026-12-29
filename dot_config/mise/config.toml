@@ -85,6 +85,7 @@ pkl = "latest"
 "postgres-binary:postgres" = "17.10.0"
 ripsecrets = "latest" # pragma: allowlist secret
 shellcheck = "latest"
+tombi = "latest"
 ty = "latest"
 typos = "latest"
 uv = "latest"

@@ -1,5 +1,6 @@
 tap "bartolli/codanna", trusted: true
 tap "jhlee0409/tap"
+tap "kyleking/tap", trusted: true
 tap "mcclowes/saggar", trusted: true
 tap "orlangure/tap", trusted: true
 tap "steipete/tap", trusted: true
@@ -213,14 +214,14 @@ brew "typescript-language-server"
 brew "typst"
 # RTF to other formats converter
 brew "unrtf"
-# Extremely fast Python package installer and resolver, written in Rust
-brew "uv"
 # Syntax-aware linter for prose
 brew "vale"
 # Your CLI home video recorder
 brew "vhs"
 # Terminal navigator
 brew "walk"
+# Generate your Xcode project from a spec file and your folder structure
+brew "xcodegen"
 # Language Server for Yaml Files
 brew "yaml-language-server"
 # Linter for YAML files
@@ -384,6 +385,8 @@ cask "spotify"
 cask "steam"
 # Application for inspecting installer packages
 cask "suspicious-package"
+# Prevents CPU- and memory-hungry processes from crashing a Mac
+cask "kyleking/tap/sys-guardian"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
 # Tool to explore all the running tasks (processes)
@@ -404,8 +407,6 @@ cask "wezterm@nightly"
 cask "whatsapp"
 # VPN client for secure internet access and private browsing
 cask "windscribe"
-# AI-assisted development environment
-cask "zcode"
 # Multiplayer code editor
 cask "zed"
 # Gecko based web browser

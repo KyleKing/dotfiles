@@ -1,6 +1,5 @@
-[1mPlease note that these warnings are just used to help the Homebrew maintainers
-with debugging if you file an issue. If everything you use Homebrew for is
-working fine: please don't worry or file an issue; just ignore this. Thanks![0m
+[1mThese warnings help Homebrew's maintainers debug issues.
+If everything is working, ignore them and please do not file an issue.[0m
 
 Warning: Some installed formulae are deprecated or disabled.
 The following formulae are installed as dependencies:
@@ -14,8 +13,3 @@ Warning: The following casks have the same name as core casks:
 
 Some of these can be resolved with:
   brew untap steipete/tap
-
-Warning: The following formulae have the same name as core formulae:
-  steipete/tap/peekaboo
-
-Their taps are in use, so you must use these full names throughout Homebrew.
