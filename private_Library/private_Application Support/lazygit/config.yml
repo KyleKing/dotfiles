@@ -7,27 +7,6 @@ notARepository: skip
 
 # Tip: use <c-w> to toggle ignore whitespace
 customCommands:
-  # Override push to be a subprocess to see pre-commit output
-  - key: P
-    description: Git Push with Subprocess
-    command: git push
-    context: global
-    output: terminal
-  - key: <f7>
-    description: Git Push (force) with Subprocess
-    command: git push --force
-    context: global
-    output: terminal
-  - key: <c-o>
-    description: View the GitHub PR
-    command: gh pr view --web
-    context: localBranches
-    output: terminal
-  - key: "O"
-    context: "global"
-    # FIXME: These don't open files from commit history
-    command: "nvim {{.SelectedFile.Name | quote}}"
-    description: "Open file with nvim"
   - key: "o"
     context: "global"
     command: "open {{.SelectedFile.Name | quote}} -a {{.Form.App | quote}}"
@@ -43,16 +22,6 @@ customCommands:
     description: Add Staged Files to Last Commit
     command: git commit --amend --no-edit --no-verify
     context: files
-    output: terminal
-  - key: w
-    description: Commit with `--no-verify`
-    command: git commit --message {{.Form.Message | quote}} --no-verify
-    context: files
-    prompts:
-      - type: input
-        title: "(No Verify) Commit Message:"
-        key: "Message"
-        initialValue: ""
     output: terminal
   - key: <f11>
     description: Delete merged PR branches with gh-poi
@@ -72,15 +41,6 @@ customCommands:
     context: files
     loadingText: Opening commitizen commit tool
     output: terminal
-  - key: N
-    description: create annotated tag
-    command: git tag -a {{index .PromptResponses 0}} -m "{{index .PromptResponses 1}}"
-    context: tags
-    prompts:
-      - type: input
-        title: "Annotated tag name:"
-      - type: input
-        title: "Annotated tag message:"
   - key: o
     description: Create Pull Request with gh
     command: gh pr create --assignee=@me --fill --web
@@ -90,7 +50,7 @@ customCommands:
     prompts:
       - type: input
         title: "PR id:"
-    command: hub pr checkout {{index .PromptResponses 0}}
+    command: gh pr checkout {{index .PromptResponses 0 | quote}}
     context: localBranches
     loadingText: checking out PR
   - key: <c-p>
@@ -124,8 +84,6 @@ gui:
   theme:
     # selectedLineBgColor:
     #   - default # Bold with no background
-    # selectedRangeBgColor:
-    #   - default # Bold with no background
     # cherryPickedCommitBgColor:
     #   - reverse # High Contrast
     # cherryPickedCommitFgColor:
@@ -138,8 +96,6 @@ gui:
     optionsTextColor:
       - "#89b4fa"
     selectedLineBgColor:
-      - "#313244"
-    selectedRangeBgColor:
       - "#313244"
     cherryPickedCommitBgColor:
       - "#45475a"
