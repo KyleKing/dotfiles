@@ -1,5 +1,5 @@
-gh dash	dlvhdr/gh-dash	v4.28.0
-gh poi	seachicken/gh-poi	v0.18.8
+gh dash	dlvhdr/gh-dash	v4.28.1
+gh poi	seachicken/gh-poi	v0.18.9
 gh repo-dashboard	kyleking/gh-repo-dashboard	v2.1.0
 gh stack	github/gh-stack	v0.3.0
 gh sweep	kyleking/gh-sweep	v1.4.0

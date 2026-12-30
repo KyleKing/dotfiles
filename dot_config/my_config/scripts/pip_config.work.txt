@@ -1,4 +1,4 @@
 For variant 'global', will try loading '/Library/Application Support/pip/pip.conf'
 For variant 'user', will try loading '/Users/kyleking/.pip/pip.conf'
 For variant 'user', will try loading '/Users/kyleking/.config/pip/pip.conf'
-For variant 'site', will try loading '/Users/kyleking/.cache/uv/archive-v0/mB1MuUU2qxG0F9Dv/pip.conf'
+For variant 'site', will try loading '/Users/kyleking/.cache/uv/archive-v0/2KTLeDI6ig-CP_xS/pip.conf'

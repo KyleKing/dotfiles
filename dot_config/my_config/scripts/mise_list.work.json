@@ -309,6 +309,11 @@
     "source": "/Users/kyleking/.config/mise/config.toml",
     "version": "0.12.0"
   },
+  "tombi": {
+    "requested_version": "latest",
+    "source": "/Users/kyleking/.config/mise/config.toml",
+    "version": "1.12.0"
+  },
   "ty": {
     "requested_version": "latest",
     "source": "/Users/kyleking/.config/mise/config.toml",
