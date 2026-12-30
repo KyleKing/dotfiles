@@ -24,6 +24,12 @@ Run targeted tests only, and tell every agent so.
     At session end, clear the orphans you made
     (`ps -Ao pid,ppid,etime,command | awk '$2==1'`)
 
+On each coordinator pass, stop a test Postgres older than 15 minutes whose parent is
+PID 1, whose data directory is under `pytest-of-*`, that has no client, and whose pytest
+run is gone (`pg_ctl stop -D <dir> -m fast`, with that server's own binary).
+sys-guardian causes some of these: it stops the pytest tree, and the server has already
+left that tree.
+
 Postgres "No space left on device" with free disk is full SysV shared memory: remove
 zero-attach segments whose creator PID is dead (`ipcs -m -o -p`, `ipcrm -m`).
 

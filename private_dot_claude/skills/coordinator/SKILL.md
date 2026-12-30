@@ -233,6 +233,9 @@ Check the split on tk at each hourly sweep.
     The coordinator keeps decisions, asks, tk, and merges
 - Every brief that touches a page loads the ui-design skill and verifies at 390px and
     desktop
+- A brief that opens an irm PR preview names `preview-login.mjs <n>` (irm's `pr-previews`
+    skill) and Playwright, never Chrome and never "stop if signed out"
+    [[preview-login-script]]
 - Prod-data screenshots of a stacked UI PR wait until the stack's migrations deploy.
     Check the branch's Alembic head against prod first
 - hq CI skips draft PRs, so hq briefs open PRs ready, never "draft until green"

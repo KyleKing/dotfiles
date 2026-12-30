@@ -272,6 +272,10 @@
     `watch-doggo-N-*`, or a `cp -r` of a repo) to get a clean tree or parallel work.
     Use the current checkout and a branch, or ask me because I would have delete it later
 - Do not run Docker commands without instruction
+- Stop any Postgres you start before you finish, including after a killed or timed-out
+    test
+    run: `pg_ctl` detaches the server, so killing pytest leaves it running, and about 30
+    leftovers make every `initdb` on this Mac fail with "No space left on device"
 - Language conventions load automatically from `~/.claude/rules/` when you touch a
     matching file (Python, CSS, TypeScript, HTML and templates).
     Trust them over your defaults

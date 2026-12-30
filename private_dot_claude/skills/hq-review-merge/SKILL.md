@@ -7,10 +7,12 @@ argument-hint: <pr> [involved|light], e.g. '2821 light'
 # HQ review and merge
 
 Target: `$ARGUMENTS`, a PR (number or URL) and an optional profile.
-With no profile, irm is `involved` and hq, account-manager, and heyavocado are `light`.
+With no profile, irm and account-manager are `involved`, and hq and heyavocado are
+`light`.
 A profile Kyle names wins over the repo default.
-Merge on green applies to hq, account-manager, and heyavocado.
-An irm PR merges on Kyle's OK, and his approval review counts as that OK: queue it the
+Merge on green applies to hq and heyavocado.
+An irm or account-manager PR merges on Kyle's OK, and his approval review counts as that
+OK: queue it the
 moment it is green with no open threads.
 
 ## Get an HQ round
